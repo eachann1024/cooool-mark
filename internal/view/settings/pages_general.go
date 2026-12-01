@@ -48,6 +48,11 @@ func (s *state) pageGeneral(c *ui.Context, p *theme.Palette) {
 			a.Settings.NotificationsOff = !notifOn
 			a.SaveSettings()
 		})
+		searchEngOn := !a.Settings.SearchEnglishOff
+		switchRow(c, p, locales.SettingsSearchEnglish(), &searchEngOn, func() {
+			a.Settings.SearchEnglishOff = !searchEngOn
+			a.SaveSettings()
+		})
 	})
 
 	card(c, p, func() {

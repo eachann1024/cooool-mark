@@ -397,6 +397,7 @@ type Settings struct {
 	LaunchInBackground bool     `json:"launchInBackground,omitempty"`
 	HideDockWhenClosed bool     `json:"hideDockWhenClosed,omitempty"`
 	NotificationsOff   bool     `json:"notificationsOff,omitempty"`
+	SearchEnglishOff   bool     `json:"searchEnglishOff,omitempty"`
 
 	// Global shortcuts (Electron-style accelerators, e.g. "Alt+Space", "CmdOrCtrl+Shift+K").
 	// ShortcutSearch defaults to "Alt+Space" when empty and GlobalSearchOff is false.

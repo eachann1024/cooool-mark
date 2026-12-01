@@ -2368,6 +2368,16 @@ func (msgs Messages) SettingsNotifications() string {
 	return Catalog.Format(msgs.locale, "settingsNotifications", nil)
 }
 
+// SettingsSearchEnglish says "English input in search"
+// in the language the app shows.
+func SettingsSearchEnglish() string { return In(i18n.Locale()).SettingsSearchEnglish() }
+
+// SettingsSearchEnglish says "English input in search"
+// in the language of msgs.
+func (msgs Messages) SettingsSearchEnglish() string {
+	return Catalog.Format(msgs.locale, "settingsSearchEnglish", nil)
+}
+
 // SettingsSummonModes says "Summon Modes"
 // in the language the app shows.
 func SettingsSummonModes() string { return In(i18n.Locale()).SettingsSummonModes() }

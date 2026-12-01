@@ -562,6 +562,9 @@ func renderModeSearchBox(
 		in = ui.TextInputBase(c.Key(keyPrefix+"-q"), &st.query).Bind(handle).Grow(1).MinWidth(0).
 			Label(placeholder).Placeholder(placeholder).
 			TextColor(textCol).PlaceholderColor(placeholderCol)
+		if !a.Settings.SearchEnglishOff && locked == nil {
+			in.InputMethod(false)
+		}
 		if st.caretPending {
 			in.SetTextSelection(st.pendingCaret, st.pendingCaret)
 			st.caretPending = false

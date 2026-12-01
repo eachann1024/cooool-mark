@@ -232,6 +232,7 @@
   "settingsLaunchInBackground": "启动时不显示主窗口",
   "settingsHideDockIcon": "始终隐藏程序坞图标",
   "settingsNotifications": "系统通知",
+  "settingsSearchEnglish": "搜索框自动英文输入",
   "settingsSummonModes": "唤出方式",
   "settingsModeTray": "菜单栏",
   "settingsModeNotch": "刘海",

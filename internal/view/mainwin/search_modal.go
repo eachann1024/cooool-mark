@@ -132,6 +132,9 @@ func (s *mainState) buildSearchInline(c *ui.Context, p *theme.Palette) {
 			searchIn = ui.TextInputBase(c.Key("sm-q"), &s.query).Bind(&s.searchHandle).
 				Placeholder(placeholder).Label(locales.MainSearchPlaceholder()).
 				FontSize(13.5).Grow(1).MinWidth(0).TextColor(p.Text).PlaceholderColor(p.Muted)
+			if !a.Settings.SearchEnglishOff && lockedEngine == nil {
+				searchIn.InputMethod(false)
+			}
 			if s.pendingSearchCaret >= 0 {
 				searchIn.SetTextSelection(s.pendingSearchCaret, s.pendingSearchCaret)
 				s.pendingSearchCaret = -1
