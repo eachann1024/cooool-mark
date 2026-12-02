@@ -24,3 +24,9 @@ Cooool Mark is built on top of the following open-source projects:
 - Repository: https://cs.opensource.google/go/x/net
 - License: BSD-3-Clause License
 - Usage: HTML metadata and icon parsing when fetching bookmark pages.
+
+## Google Sans Flex
+
+- Repository: https://github.com/google/fonts/tree/main/ofl/googlesansflex
+- License: SIL Open Font License 1.1 (see `internal/theme/fonts/OFL.txt`)
+- Usage: Embedded Latin UI and title typography (Regular, Medium, SemiBold static instances).

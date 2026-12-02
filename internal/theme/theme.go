@@ -72,32 +72,46 @@ var Dark = Palette{
 // system serif fonts.
 const tsangerJinKai = "仓耳今楷03W04, 仓耳今楷03-W04, 仓耳今楷03-W03, 仓耳今楷03-W05, 仓耳今楷02-W04, 仓耳今楷01-W04, 仓耳今楷04-W04, 仓耳今楷05-W04, 仓耳今楷, TsangerJinKai03-W04, TsangerJinKai02-W04, TsangerJinKai01-W04, TsangerJinKai04-W04, TsangerJinKai05-W04, TsangerJinKai"
 
-// Serif is the family of titles (Chinese locale); Sans is empty to use the
-// system's built-in UI font.
+// Serif is the family of titles (Chinese locale); Sans is the default UI stack.
 var Serif, Sans = fonts()
 
 // LatinSerif is the family of titles for non-Chinese locales; LatinSans is
-// empty to use the system's built-in UI font.
+// the default UI stack.
 var LatinSerif, LatinSans = latinFonts()
 
-func fonts() (string, string) {
+// DefaultUIFontStack returns the platform UI font stack with Google Sans Flex
+// for Latin copy, native CJK fallbacks, and JetBrains Mono for symbols.
+func DefaultUIFontStack() string {
 	switch runtime.GOOS {
 	case "darwin":
-		return tsangerJinKai + ", Songti SC", ""
+		return "Google Sans Flex, system-ui, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans SC, JetBrains Mono"
 	case "windows":
-		return tsangerJinKai + ", SimSun", ""
+		return "Google Sans Flex, Segoe UI, Microsoft YaHei, Noto Sans SC, JetBrains Mono, sans-serif"
+	default:
+		return "Google Sans Flex, Cantarell, Ubuntu, DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, JetBrains Mono, sans-serif"
 	}
-	return tsangerJinKai + ", Noto Serif CJK SC", ""
+}
+
+// DefaultCodeFontStack returns the monospace font stack, preferring Berkeley
+// Mono / TX-02 when installed before open-source and system fallbacks.
+func DefaultCodeFontStack() string {
+	return "Berkeley Mono, TX-02, JetBrains Mono, Menlo, Monaco, Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace"
+}
+
+func fonts() (string, string) {
+	uiFont := DefaultUIFontStack()
+	switch runtime.GOOS {
+	case "darwin":
+		return "Google Sans Flex, " + tsangerJinKai + ", Songti SC", uiFont
+	case "windows":
+		return "Google Sans Flex, " + tsangerJinKai + ", SimSun", uiFont
+	}
+	return "Google Sans Flex, " + tsangerJinKai + ", Noto Serif CJK SC", uiFont
 }
 
 func latinFonts() (string, string) {
-	switch runtime.GOOS {
-	case "darwin":
-		return tsangerJinKai + ", New York", ""
-	case "windows":
-		return tsangerJinKai + ", Georgia", ""
-	}
-	return tsangerJinKai + ", Noto Serif", ""
+	uiFont := DefaultUIFontStack()
+	return "Google Sans Flex, " + tsangerJinKai, uiFont
 }
 
 // TitleFont returns the display font for titles matching the active locale.

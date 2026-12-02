@@ -63,6 +63,7 @@ func main() {
 	mygo.App.OnNotificationClick(queueOrHandleNotificationClick)
 
 	mygo.App.WhenReady(func() {
+		theme.RegisterFonts()
 		a, err := app.New()
 		if err != nil {
 			log.Fatal(err)
