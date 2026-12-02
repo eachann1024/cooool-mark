@@ -746,9 +746,10 @@ func HasGroundedNoteContext(rawURL, title, desc, excerpt string) bool {
 	return countCJK(t) >= 18 || len(strings.Fields(t)) >= 7
 }
 
-// TitleNeedsCleanup reports whether title looks noisy or contains site
-// suffixes that AI title cleanup can usefully simplify. Empty or bare-host
-// fallback titles return false so AI is not called without webpage content.
+// TitleNeedsCleanup reports whether title looks noisy, contains site suffixes,
+// or is written in another language that AI title cleanup/translation can
+// usefully simplify. Empty or bare-host fallback titles return false so AI is
+// not called without webpage content.
 func TitleNeedsCleanup(title, rawURL string) bool {
 	t := strings.TrimSpace(title)
 	if t == "" || isReplaceableTitle(t, rawURL, "") {
@@ -761,6 +762,33 @@ func TitleNeedsCleanup(title, rawURL string) bool {
 		if strings.Contains(t, sep) {
 			return true
 		}
+	}
+	return titleNeedsTranslation(t, rawURL)
+}
+
+// HasForeignTitleScript reports whether s contains script characters from a
+// language other than the active UI language (e.g. Hangul/Kana/Cyrillic in
+// Chinese UI, or Han/Hangul/Kana/Cyrillic in English UI).
+func HasForeignTitleScript(s string) bool {
+	zh := locales.IsChinese()
+	for _, r := range s {
+		if unicode.In(r, unicode.Hangul, unicode.Hiragana, unicode.Katakana,
+			unicode.Cyrillic, unicode.Arabic, unicode.Thai, unicode.Hebrew, unicode.Devanagari) {
+			return true
+		}
+		if !zh && unicode.Is(unicode.Han, r) {
+			return true
+		}
+	}
+	return false
+}
+
+func titleNeedsTranslation(title, rawURL string) bool {
+	if HasForeignTitleScript(title) {
+		return true
+	}
+	if locales.IsChinese() && countCJK(title) == 0 && len(strings.Fields(title)) >= 3 && !sameAsHostBrand(title, rawURL) {
+		return true
 	}
 	return false
 }

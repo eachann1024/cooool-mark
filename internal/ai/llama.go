@@ -85,19 +85,32 @@ func (m *llamaManager) polish(ctx context.Context, s model.Settings, modelPath s
 	if err != nil {
 		return app.Polish{}, err
 	}
+	grounded := app.HasGroundedNoteContext(in.URL, in.Title, in.Description, in.Excerpt)
 	// Small local models (0.8B/2B) hallucinate descriptions when given only a
 	// URL and bare site/brand name without webpage text.
-	if !app.HasGroundedNoteContext(in.URL, in.Title, in.Description, in.Excerpt) {
+	if !grounded {
 		out.Note = ""
-		return out, nil
 	}
 	// With real page text, an empty note means the model echoed the input or
-	// answered in the wrong language; sample once more before giving up.
-	if out.Note == "" {
+	// answered in the wrong language; an empty title for a foreign-script title
+	// means the model did not translate it. Sample once more before giving up.
+	needNoteRetry := grounded && out.Note == ""
+	needTitleRetry := out.Title == "" && app.HasForeignTitleScript(in.Title)
+	if needNoteRetry || needTitleRetry {
 		extra["temperature"] = 0.6
-		if again, err := polishOpenAICompat(ctx, s, baseURL, "", filepath.Base(modelPath), in, extra); err == nil && again.Note != "" {
+		if again, err := polishOpenAICompat(ctx, s, baseURL, "", filepath.Base(modelPath), in, extra); err == nil {
+			if !grounded {
+				again.Note = ""
+			}
 			if again.Title == "" {
 				again.Title = out.Title
+			}
+			if again.Note == "" {
+				again.Note = out.Note
+			}
+			if again.GroupID == "" {
+				again.GroupID = out.GroupID
+				again.SubID = out.SubID
 			}
 			out = again
 		}

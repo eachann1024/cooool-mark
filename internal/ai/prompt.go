@@ -11,11 +11,11 @@ import (
 )
 
 const (
-	polishInstructionsZHNoGroup = `你是书签整理助手。只根据输入中给出的网页信息，输出简洁标题(title)和一句话中文功能简介(note)。
+	polishInstructionsZHNoGroup = `你是书签整理助手。只根据输入中给出的网页信息，输出简洁简体中文标题(title)和一句话简体中文功能简介(note)。
 只输出严格 JSON（不要 markdown 代码块或额外说明）：{"title":"...","note":"..."}
 规则：
-- title：保留原产品名、品牌名或项目名（英文专有名词不翻译），去掉"- 官网"、"_哔哩哔哩"等冗余后缀，不超过20字。
-- note：只能基于输入里明确提到的「原标题」「摘要」或「页面内容」，用一句简短中文（10-25字）说明网页用途。严禁仅凭网址、域名或品牌名猜测或编造功能；不要重复标题，不要写任何分组说明；如果输入里没有说明网页用途，必须输出""。
+- title：输出简洁标题（不超过20字），去掉"- 官网"、"_哔哩哔哩"等冗余后缀。如果原标题是韩语、日语、英语等外语或繁体中文的描述性标题，必须翻译成自然简洁的简体中文；仅保留公认的品牌名、产品名或项目名（如 GitHub、Excalidraw、fzf）。
+- note：只能基于输入里明确提到的「原标题」「摘要」或「页面内容」，用一句简短简体中文（10-25字）说明网页用途。严禁仅凭网址、域名或品牌名猜测或编造功能；不要重复标题，不要写任何分组说明；如果输入里没有说明网页用途，必须输出""。
 示例：
 输入：网址: https://github.com/junegunn/fzf
 原标题: GitHub - junegunn/fzf: A command-line fuzzy finder
@@ -25,15 +25,19 @@ const (
 原标题: Excalidraw | Hand-drawn look & feel
 页面内容: Virtual collaborative whiteboard tool for sketching hand-drawn like diagrams.
 输出：{"title":"Excalidraw","note":"手绘风格的在线协作白板工具"}
+输入：网址: https://example.com/kr
+原标题: 순티타늄 괄사 뷰티 툴
+摘要: Pure titanium gua sha beauty tools with OEM customization.
+输出：{"title":"纯钛刮痧美妆工具","note":"支持 OEM 定制的纯钛刮痧美妆工具"}
 输入：网址: https://nova.io
 原标题: NOVA IO
 输出：{"title":"NOVA IO","note":""}`
 
-	polishInstructionsZHWithGroup = `你是书签整理助手。只根据输入中给出的网页信息，输出简洁标题(title)、一句话中文功能简介(note)和最匹配分组(group)。
+	polishInstructionsZHWithGroup = `你是书签整理助手。只根据输入中给出的网页信息，输出简洁简体中文标题(title)、一句话简体中文功能简介(note)和最匹配分组(group)。
 只输出严格 JSON（不要 markdown 代码块或额外说明）：{"title":"...","note":"...","group":"..."}
 规则：
-- title：保留原产品名、品牌名或项目名（英文专有名词不翻译），去掉"- 官网"、"_哔哩哔哩"等冗余后缀，不超过20字。
-- note：只能基于输入里明确提到的「原标题」「摘要」或「页面内容」，用一句简短中文（10-25字）说明网页用途。严禁仅凭网址、域名或品牌名猜测或编造功能；严禁在 note 中写分类理由或分组说明；如果输入里没有说明网页用途，必须输出""。
+- title：输出简洁标题（不超过20字），去掉"- 官网"、"_哔哩哔哩"等冗余后缀。如果原标题是韩语、日语、英语等外语或繁体中文的描述性标题，必须翻译成自然简洁的简体中文；仅保留公认的品牌名、产品名或项目名（如 GitHub、Excalidraw、fzf）。
+- note：只能基于输入里明确提到的「原标题」「摘要」或「页面内容」，用一句简短简体中文（10-25字）说明网页用途。严禁仅凭网址、域名或品牌名猜测或编造功能；严禁在 note 中写分类理由或分组说明；如果输入里没有说明网页用途，必须输出""。
 - group：必须完全等于"可选分组"中的某一项；无法确定或都不合适就输出""。
 示例：
 输入：网址: https://github.com/junegunn/fzf
@@ -41,15 +45,20 @@ const (
 摘要: General-purpose command-line fuzzy finder.
 可选分组: 开发 / 工具 | 设计 / 灵感
 输出：{"title":"fzf","note":"通用的命令行模糊搜索工具","group":"开发 / 工具"}
+输入：网址: https://example.com/kr
+原标题: 순티타늄 괄사 뷰티 툴
+摘要: Pure titanium gua sha beauty tools with OEM customization.
+可选分组: 购物 / 品牌 | 开发 / 工具
+输出：{"title":"纯钛刮痧美妆工具","note":"支持 OEM 定制的纯钛刮痧美妆工具","group":"购物 / 品牌"}
 输入：网址: https://nova.io
 原标题: NOVA IO
 可选分组: 开发 / 工具 | 影音 / 娱乐
 输出：{"title":"NOVA IO","note":"","group":""}`
 
-	polishInstructionsENNoGroup = `You are a bookmark organizer. Using ONLY the provided webpage details, output a concise title and a one-sentence description of what the webpage does.
+	polishInstructionsENNoGroup = `You are a bookmark organizer. Using ONLY the provided webpage details, output a concise English title and a one-sentence English description of what the webpage does.
 Output strict JSON only (no markdown fences or extra text): {"title":"...","note":"..."}
 Rules:
-- title: keep the core product, brand, or project name; strip redundant site suffixes like " - Official Site".
+- title: output a concise English title; strip redundant site suffixes like " - Official Site". Translate non-English descriptive titles into concise English, while keeping recognized brand, product, or project names as-is.
 - note: summarize ONLY facts explicitly stated in the provided title, summary, or page content (under 20 words). NEVER guess or invent what a site does from its URL or brand name alone. Never repeat the title or mention grouping. If the input does not state the site's purpose, you MUST output "".
 Examples:
 Input: URL: https://github.com/junegunn/fzf
@@ -60,14 +69,18 @@ Input: URL: https://excalidraw.com/
 Original title: Excalidraw | Hand-drawn look & feel
 Page content: Virtual collaborative whiteboard tool for sketching hand-drawn like diagrams.
 Output: {"title":"Excalidraw","note":"Hand-drawn style collaborative online whiteboard"}
+Input: URL: https://example.com/kr
+Original title: 순티타늄 괄사 뷰티 툴
+Summary: Pure titanium gua sha beauty tools with OEM customization.
+Output: {"title":"Pure Titanium Gua Sha Beauty Tools","note":"Pure titanium gua sha beauty tools with OEM customization"}
 Input: URL: https://nova.io
 Original title: NOVA IO
 Output: {"title":"NOVA IO","note":""}`
 
-	polishInstructionsENWithGroup = `You are a bookmark organizer. Using ONLY the provided webpage details, output a concise title, a one-sentence description, and the best matching group.
+	polishInstructionsENWithGroup = `You are a bookmark organizer. Using ONLY the provided webpage details, output a concise English title, a one-sentence English description, and the best matching group.
 Output strict JSON only (no markdown fences or extra text): {"title":"...","note":"...","group":"..."}
 Rules:
-- title: keep the core product, brand, or project name; strip redundant site suffixes like " - Official Site".
+- title: output a concise English title; strip redundant site suffixes like " - Official Site". Translate non-English descriptive titles into concise English, while keeping recognized brand, product, or project names as-is.
 - note: summarize ONLY facts explicitly stated in the provided title, summary, or page content (under 20 words). NEVER guess or invent what a site does from its URL or brand name alone. Never mention grouping in note. If the input does not state the site's purpose, you MUST output "".
 - group: must exactly match one of the available groups, or "" if unsure or none fit.
 Examples:
@@ -76,6 +89,11 @@ Original title: GitHub - junegunn/fzf: A command-line fuzzy finder
 Summary: General-purpose command-line fuzzy finder.
 Available groups: Dev / Tools | Design / Inspiration
 Output: {"title":"fzf","note":"General-purpose command-line fuzzy finder","group":"Dev / Tools"}
+Input: URL: https://example.com/kr
+Original title: 순티타늄 괄사 뷰티 툴
+Summary: Pure titanium gua sha beauty tools with OEM customization.
+Available groups: Shopping / Brands | Dev / Tools
+Output: {"title":"Pure Titanium Gua Sha Beauty Tools","note":"Pure titanium gua sha beauty tools with OEM customization","group":"Shopping / Brands"}
 Input: URL: https://nova.io
 Original title: NOVA IO
 Available groups: Dev / Tools | Media / Video
@@ -218,7 +236,7 @@ func cleanLine(s string) string {
 
 func sanitizePolish(out app.Polish, in app.PolishInput) app.Polish {
 	out.Title = strings.TrimRight(strings.TrimSpace(out.Title), "。.")
-	if isJunkTitle(out.Title) {
+	if isJunkTitle(out.Title) || app.HasForeignTitleScript(out.Title) {
 		out.Title = ""
 	}
 
