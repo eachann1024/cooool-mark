@@ -429,53 +429,12 @@ func (s *mainState) copyBookmarkURLs(c *ui.Context, ids []string) {
 	s.copyText(c, strings.Join(urls, "\n"), locales.ToastCopiedURLs(len(urls)))
 }
 
-func formatBookmarkForAI(b *model.Bookmark, location string, zh bool) string {
-	url := strings.TrimSpace(b.URL)
-	title := strings.TrimSpace(b.Title)
-	if title == "" {
-		title = url
-	}
-	var sb strings.Builder
-	fmt.Fprintf(&sb, "- [`%s`] %s — %s", b.ID, title, url)
-	if location != "" {
-		if zh {
-			sb.WriteString(" | 位置: ")
-		} else {
-			sb.WriteString(" | Location: ")
-		}
-		sb.WriteString(location)
-	}
-	if note := strings.Join(strings.Fields(b.Note), " "); note != "" {
-		if zh {
-			sb.WriteString(" | 备注: ")
-		} else {
-			sb.WriteString(" | Note: ")
-		}
-		sb.WriteString(note)
-	}
-	if len(b.Keywords) > 0 {
-		if zh {
-			sb.WriteString(" | 关键词: ")
-		} else {
-			sb.WriteString(" | Keywords: ")
-		}
-		sb.WriteString(strings.Join(b.Keywords, ", "))
-	}
-	return sb.String()
-}
-
 func writeAIEditRules(sb *strings.Builder, zh bool) {
 	if zh {
-		sb.WriteString("\n\n修改规范（直接编辑上述 bookmarks.json，Cooool Mark 会在 1 秒内自动热重载）:\n")
-		sb.WriteString("1. 修改分组/子分组/书签时，必须将对应条目的 `updatedAt` 更新为当前 RFC3339 时间（晚于原值，否则会被同步合并覆盖）。\n")
-		sb.WriteString("2. 删除分组/子分组/书签时，除从数组移除外，必须在顶层 `tombstones` 追加 `{\"id\":\"<id>\",\"deletedAt\":\"<当前RFC3339时间>\"}`。\n")
-		sb.WriteString("3. 新增条目使用随机 12 位十六进制 `id`，并设置 `order`、`createdAt`、`updatedAt`；写回时顶层 `revision` +1 并更新顶层 `updatedAt`。")
+		sb.WriteString("\n\n修改规范: 直接编辑上述 JSON（App 1 秒内热重载）；修改条目需更新 `updatedAt`（RFC3339 晚于原值），删除需在 `tombstones` 追加 `{\"id\":\"...\",\"deletedAt\":\"...\"}`，新增生成 12 位 hex `id`，写回时顶层 `revision` +1 并更新 `updatedAt`。")
 		return
 	}
-	sb.WriteString("\n\nEdit rules (edit bookmarks.json directly; Cooool Mark hot-reloads within 1s):\n")
-	sb.WriteString("1. When updating a group, sub-group, or bookmark, bump its `updatedAt` to the current RFC3339 timestamp (strictly newer, otherwise merge overwrites it).\n")
-	sb.WriteString("2. When deleting any item, remove it from its array and append `{\"id\":\"<id>\",\"deletedAt\":\"<current RFC3339>\"}` to top-level `tombstones`.\n")
-	sb.WriteString("3. For new items, generate a random 12-hex-char `id` and set `order`, `createdAt`, `updatedAt`; increment top-level `revision` and update top-level `updatedAt` on write.")
+	sb.WriteString("\n\nEdit rules: Edit the JSON directly (app hot-reloads within 1s). Bump `updatedAt` (RFC3339, strictly newer) on edits; append `{\"id\":\"...\",\"deletedAt\":\"...\"}` to `tombstones` on deletes; use a random 12-hex `id` for new items; increment top-level `revision` and update top-level `updatedAt`.")
 }
 
 func (s *mainState) copyGroupForAI(c *ui.Context, groupID string) {
@@ -484,40 +443,33 @@ func (s *mainState) copyGroupForAI(c *ui.Context, groupID string) {
 	if g == nil {
 		return
 	}
+	total := 0
+	for _, sub := range g.Subs {
+		total += len(lib.In(g.ID, sub.ID))
+	}
 	zh := locales.IsChinese()
 	var sb strings.Builder
 	if zh {
-		sb.WriteString("Cooool Mark 书签上下文\n")
-		fmt.Fprintf(&sb, "文件: `%s`\n", s.app.Store.FilePath())
-		fmt.Fprintf(&sb, "目标: 分组 `%s` (`groupId: %s`)\n", g.Name, g.ID)
-		sb.WriteString("\n### 子分组与书签")
-	} else {
-		sb.WriteString("Cooool Mark Bookmark Context\n")
-		fmt.Fprintf(&sb, "File: `%s`\n", s.app.Store.FilePath())
-		fmt.Fprintf(&sb, "Target: Group `%s` (`groupId: %s`)\n", g.Name, g.ID)
-		sb.WriteString("\n### Sub-groups & Bookmarks")
-	}
-	if len(g.Subs) == 0 {
-		if zh {
-			sb.WriteString("\n(暂无子分组)")
-		} else {
-			sb.WriteString("\n(No sub-groups)")
-		}
-	}
-	for _, sub := range g.Subs {
-		bms := lib.In(g.ID, sub.ID)
-		fmt.Fprintf(&sb, "\n\n#### `%s` (`subId: %s`, %d)", sub.Name, sub.ID, len(bms))
-		if len(bms) == 0 {
-			if zh {
-				sb.WriteString("\n(空)")
-			} else {
-				sb.WriteString("\n(empty)")
+		fmt.Fprintf(&sb, "Cooool Mark 书签库: `%s`\n", s.app.Store.FilePath())
+		fmt.Fprintf(&sb, "目标分组: `%s` (`groupId: %s`, 共 %d 条)", g.Name, g.ID, total)
+		if len(g.Subs) > 0 {
+			sb.WriteString("\n子分组结构:")
+			for _, sub := range g.Subs {
+				fmt.Fprintf(&sb, "\n- `%s` (`subId: %s`, %d 条)", sub.Name, sub.ID, len(lib.In(g.ID, sub.ID)))
 			}
-			continue
+		} else {
+			sb.WriteString("\n子分组结构: (无)")
 		}
-		for _, b := range bms {
-			sb.WriteByte('\n')
-			sb.WriteString(formatBookmarkForAI(b, "", zh))
+	} else {
+		fmt.Fprintf(&sb, "Cooool Mark library: `%s`\n", s.app.Store.FilePath())
+		fmt.Fprintf(&sb, "Target group: `%s` (`groupId: %s`, %d bookmarks)", g.Name, g.ID, total)
+		if len(g.Subs) > 0 {
+			sb.WriteString("\nSub-groups:")
+			for _, sub := range g.Subs {
+				fmt.Fprintf(&sb, "\n- `%s` (`subId: %s`, %d)", sub.Name, sub.ID, len(lib.In(g.ID, sub.ID)))
+			}
+		} else {
+			sb.WriteString("\nSub-groups: (none)")
 		}
 	}
 	writeAIEditRules(&sb, zh)
@@ -531,30 +483,15 @@ func (s *mainState) copySubForAI(c *ui.Context, groupID, subID string) {
 	if g == nil || sub == nil {
 		return
 	}
-	bms := lib.In(g.ID, sub.ID)
+	count := len(lib.In(g.ID, sub.ID))
 	zh := locales.IsChinese()
 	var sb strings.Builder
 	if zh {
-		sb.WriteString("Cooool Mark 书签上下文\n")
-		fmt.Fprintf(&sb, "文件: `%s`\n", s.app.Store.FilePath())
-		fmt.Fprintf(&sb, "目标: 分组 `%s` (`groupId: %s`) / 子分组 `%s` (`subId: %s`)\n", g.Name, g.ID, sub.Name, sub.ID)
-		fmt.Fprintf(&sb, "\n### 书签 (%d)", len(bms))
+		fmt.Fprintf(&sb, "Cooool Mark 书签库: `%s`\n", s.app.Store.FilePath())
+		fmt.Fprintf(&sb, "目标子分组: `%s` (`groupId: %s`) / `%s` (`subId: %s`, 共 %d 条)", g.Name, g.ID, sub.Name, sub.ID, count)
 	} else {
-		sb.WriteString("Cooool Mark Bookmark Context\n")
-		fmt.Fprintf(&sb, "File: `%s`\n", s.app.Store.FilePath())
-		fmt.Fprintf(&sb, "Target: Group `%s` (`groupId: %s`) / Sub-group `%s` (`subId: %s`)\n", g.Name, g.ID, sub.Name, sub.ID)
-		fmt.Fprintf(&sb, "\n### Bookmarks (%d)", len(bms))
-	}
-	if len(bms) == 0 {
-		if zh {
-			sb.WriteString("\n(空)")
-		} else {
-			sb.WriteString("\n(empty)")
-		}
-	}
-	for _, b := range bms {
-		sb.WriteByte('\n')
-		sb.WriteString(formatBookmarkForAI(b, "", zh))
+		fmt.Fprintf(&sb, "Cooool Mark library: `%s`\n", s.app.Store.FilePath())
+		fmt.Fprintf(&sb, "Target sub-group: `%s` (`groupId: %s`) / `%s` (`subId: %s`, %d bookmarks)", g.Name, g.ID, sub.Name, sub.ID, count)
 	}
 	writeAIEditRules(&sb, zh)
 	s.copyText(c, sb.String(), locales.ToastCopiedForAI())
@@ -574,28 +511,29 @@ func (s *mainState) copyBookmarksForAI(c *ui.Context, ids []string) {
 	zh := locales.IsChinese()
 	var sb strings.Builder
 	if zh {
-		sb.WriteString("Cooool Mark 书签上下文\n")
-		fmt.Fprintf(&sb, "文件: `%s`\n", s.app.Store.FilePath())
-		fmt.Fprintf(&sb, "目标: 书签 (%d)\n", len(bms))
+		fmt.Fprintf(&sb, "Cooool Mark 书签库: `%s`\n", s.app.Store.FilePath())
+		fmt.Fprintf(&sb, "目标书签 (%d):", len(bms))
 	} else {
-		sb.WriteString("Cooool Mark Bookmark Context\n")
-		fmt.Fprintf(&sb, "File: `%s`\n", s.app.Store.FilePath())
-		fmt.Fprintf(&sb, "Target: Bookmarks (%d)\n", len(bms))
+		fmt.Fprintf(&sb, "Cooool Mark library: `%s`\n", s.app.Store.FilePath())
+		fmt.Fprintf(&sb, "Target bookmarks (%d):", len(bms))
 	}
 	for _, b := range bms {
-		var loc string
+		title := strings.TrimSpace(b.Title)
+		if title == "" {
+			title = strings.TrimSpace(b.URL)
+		}
 		g := lib.Group(b.GroupID)
 		sub := lib.Sub(b.GroupID, b.SubID)
+		var loc string
 		switch {
 		case g != nil && sub != nil:
-			loc = fmt.Sprintf("`%s` (`%s`) / `%s` (`%s`)", g.Name, g.ID, sub.Name, sub.ID)
+			loc = fmt.Sprintf("`%s` `groupId: %s` / `%s` `subId: %s`", g.Name, g.ID, sub.Name, sub.ID)
 		case g != nil:
-			loc = fmt.Sprintf("`%s` (`%s`)", g.Name, g.ID)
+			loc = fmt.Sprintf("`%s` `groupId: %s`", g.Name, g.ID)
 		default:
-			loc = fmt.Sprintf("`%s` / `%s`", b.GroupID, b.SubID)
+			loc = fmt.Sprintf("`groupId: %s` / `subId: %s`", b.GroupID, b.SubID)
 		}
-		sb.WriteByte('\n')
-		sb.WriteString(formatBookmarkForAI(b, loc, zh))
+		fmt.Fprintf(&sb, "\n- `id: %s` | %s (%s)", b.ID, title, loc)
 	}
 	writeAIEditRules(&sb, zh)
 	s.copyText(c, sb.String(), locales.ToastCopiedForAI())
