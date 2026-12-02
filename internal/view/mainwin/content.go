@@ -519,11 +519,27 @@ func (s *mainState) buildBrowseBody(c *ui.Context, p *theme.Palette) {
 					}
 					padB = 10
 				}
-				ui.Row(c).Bind(s.subHeaderHandle(r.sub.ID)).FillWidth().
-					Padding(padT, 24, padB+extraBottom, 24).AlignItems(ui.Center).Gap(8).Children(func() {
-					widget.Title(c, p, r.sub.Name, 15).FontWeight(600).TextColor(p.Text).MinWidth(0).Shrink(1)
+				hdr := ui.Row(c).Bind(s.subHeaderHandle(r.sub.ID)).FillWidth().
+					Padding(padT, 24, padB+extraBottom, 24).AlignItems(ui.Center).Gap(8)
+				hdrDrag, hdrOver := ui.DragOver[dragPayload](hdr)
+				if drop, ok := ui.Drop[dragPayload](hdr); ok {
+					s.dropBookmarksAt(drop, g.ID, r.sub.ID, "")
+				}
+				hdr.Children(func() {
+					titleColor := p.Text
+					lineColor := p.Line
+					lineH := float32(1)
+					if hdrOver {
+						titleColor = p.AccentText
+						lineColor = p.Accent
+						lineH = 2
+					}
+					widget.Title(c, p, r.sub.Name, 15).FontWeight(600).TextColor(titleColor).MinWidth(0).Shrink(1)
 					ui.Textf(c, "%d", r.count).FontSize(12).TextColor(p.Muted).SingleLine().Shrink(0)
-					ui.Box(c).Grow(1).MinWidth(12).Height(1).Background(p.Line)
+					ui.Box(c).Grow(1).MinWidth(12).Height(lineH).Background(lineColor)
+					if hdrOver && (hdrDrag.SourceGroup != g.ID || hdrDrag.SourceSub != r.sub.ID) {
+						ui.Text(c, locales.MainDropMoveTo(r.sub.Name)).FontSize(11.5).FontWeight(500).TextColor(p.AccentText).SingleLine().Shrink(0)
+					}
 				})
 			case browseRowEmpty:
 				ui.Box(c).FillWidth().Padding(0, 24, extraBottom, 24).Children(func() {
@@ -563,7 +579,33 @@ func (s *mainState) buildBrowseBody(c *ui.Context, p *theme.Palette) {
 						for _, b := range r.items {
 							s.buildBookmarkGridCard(c, p, g, r.sub, b, cardSize, spec, compact, actualCardW)
 						}
+						if rem := cols - len(r.items); rem > 0 {
+							slot := ui.Row(c.Key("grid-tail-"+r.sub.ID)).ColumnSpan(rem).
+								MinWidth(0).Height(spec.h).Radius(spec.radius).Center()
+							slotDrag, slotOver := ui.DragOver[dragPayload](slot)
+							if drop, ok := ui.Drop[dragPayload](slot); ok {
+								s.dropBookmarksAt(drop, g.ID, r.sub.ID, "")
+							}
+							if slotOver {
+								slot.Background(softAccentBg(p)).Border(1.5, p.Accent).BorderStyle(ui.BorderDashed)
+								if slotDrag.SourceGroup != g.ID || slotDrag.SourceSub != r.sub.ID {
+									slot.Children(func() {
+										ui.Text(c, locales.MainDropMoveTo(r.sub.Name)).FontSize(12.5).FontWeight(500).TextColor(p.AccentText).SingleLine()
+									})
+								}
+							}
+						}
 					})
+					if r.lastInSub && len(r.items) == cols {
+						tail := ui.Box(c.Key("grid-end-"+r.sub.ID)).Height(8).FillWidth()
+						_, tailOver := ui.DragOver[dragPayload](tail)
+						if drop, ok := ui.Drop[dragPayload](tail); ok {
+							s.dropBookmarksAt(drop, g.ID, r.sub.ID, "")
+						}
+						if tailOver {
+							tail.Children(func() { s.drawDropLine(c, p) })
+						}
+					}
 					for _, b := range r.items {
 						if s.tplBookmarkID == b.ID {
 							s.buildTemplatePrompt(c, p, b)

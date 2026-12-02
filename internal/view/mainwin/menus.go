@@ -514,7 +514,17 @@ func (s *mainState) dropBookmarksAt(drop dragPayload, groupID, subID, beforeID s
 	if len(drop.IDs) == 0 {
 		return
 	}
-	if drop.SourceGroup != groupID || drop.SourceSub != subID {
+	needMove := drop.SourceGroup != groupID || drop.SourceSub != subID
+	if !needMove {
+		lib := a.Store.Lib()
+		for _, id := range drop.IDs {
+			if b := lib.Bookmark(id); b != nil && (b.GroupID != groupID || b.SubID != subID) {
+				needMove = true
+				break
+			}
+		}
+	}
+	if needMove {
 		a.Move(drop.IDs, groupID, subID)
 		if beforeID == "" {
 			return
