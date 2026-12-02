@@ -1,10 +1,76 @@
 {
   "schema_version": 1,
   "repo": "eachann1024/cooool-mark",
-  "updated_at": "2026-12-02T10:55:13.389Z",
-  "latest_version": "1.0.36",
-  "latest_tag": "v1.0.36",
+  "updated_at": "2026-12-02T21:14:38.736Z",
+  "latest_version": "1.0.37",
+  "latest_tag": "v1.0.37",
   "releases": [
+    {
+      "version": "1.0.37",
+      "tag": "v1.0.37",
+      "published_at": "2026-12-02T21:14:38Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.37",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "优化本地 AI 自动润色与 OpenAI 兼容接口体验。"
+        ],
+        "improvements": [
+          "优化本地 AI 自动润色与 OpenAI 兼容接口体验。"
+        ],
+        "fixes": [
+          "网格视图改用紧凑横卡排版，并在分组标题与侧栏显示书签数量。",
+          "网格视图改用紧凑横卡排版，并在分组标题与侧栏显示书签数量。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Replace Copy as Markdown with Copy for AI."
+        ],
+        "improvements": [
+          "Copy only lightweight structure for AI context."
+        ],
+        "fixes": [
+          "Support dropping bookmarks on empty grid slots and sub headers.",
+          "Keep card border width stable to prevent content jitter on right-click."
+        ],
+        "other": []
+      },
+      "assets": [
+        {
+          "name": "cooool-mark-macos-arm64.dmg",
+          "browser_download_url": "https://github.com/eachann1024/cooool-mark/releases/download/v1.0.37/cooool-mark-macos-arm64.dmg",
+          "size": 8280103,
+          "sha256": "ab3905bc66b986f8856160421e64673bbcd7bfd5172b4555d1a1e94a4a32a04f"
+        },
+        {
+          "name": "cooool-mark-macos-x64.dmg",
+          "browser_download_url": "https://github.com/eachann1024/cooool-mark/releases/download/v1.0.37/cooool-mark-macos-x64.dmg",
+          "size": 9141800,
+          "sha256": "15470e21d08e48d9e8f1e910af555174f7608dc5a6d0b6618c0f12478d0a24ed"
+        },
+        {
+          "name": "cooool-mark-windows-x64-setup.exe",
+          "browser_download_url": "https://github.com/eachann1024/cooool-mark/releases/download/v1.0.37/cooool-mark-windows-x64-setup.exe",
+          "size": 8098393,
+          "sha256": "ee24d8883572b9640b17d28a1723112566f823cd57a9677ac07ffbe1eae3be82"
+        },
+        {
+          "name": "cooool-mark-linux-x64.deb",
+          "browser_download_url": "https://github.com/eachann1024/cooool-mark/releases/download/v1.0.37/cooool-mark-linux-x64.deb",
+          "size": 6384178,
+          "sha256": "cab7f807aadafca72b6102946770c07acbe7b6dba7173d32af7e1e3cc62e23a4"
+        },
+        {
+          "name": "cooool-mark-linux-x64.AppImage",
+          "browser_download_url": "https://github.com/eachann1024/cooool-mark/releases/download/v1.0.37/cooool-mark-linux-x64.AppImage",
+          "size": 18917880,
+          "sha256": "5d3c40a58ed439c92952283d149dc6033b8c53567b8ed92e2cc476717e069de9"
+        }
+      ]
+    },
     {
       "version": "1.0.36",
       "tag": "v1.0.36",
@@ -32,38 +98,7 @@
         ],
         "other": []
       },
-      "assets": [
-        {
-          "name": "cooool-mark-macos-arm64.dmg",
-          "browser_download_url": "https://github.com/eachann1024/cooool-mark/releases/download/v1.0.36/cooool-mark-macos-arm64.dmg",
-          "size": 8275050,
-          "sha256": "affe5ef35201158c28b18740544e94299773482396879c10d02b05483e093f6e"
-        },
-        {
-          "name": "cooool-mark-macos-x64.dmg",
-          "browser_download_url": "https://github.com/eachann1024/cooool-mark/releases/download/v1.0.36/cooool-mark-macos-x64.dmg",
-          "size": 9140692,
-          "sha256": "876084ecbe9687228f05ba14d57f34a35e2ea5a44f10a1aad271d78b93e755d2"
-        },
-        {
-          "name": "cooool-mark-windows-x64-setup.exe",
-          "browser_download_url": "https://github.com/eachann1024/cooool-mark/releases/download/v1.0.36/cooool-mark-windows-x64-setup.exe",
-          "size": 8094200,
-          "sha256": "629e3ae14c420c5858d5c2b58c84985d31813541a9d7c5f1e08e44885392bea9"
-        },
-        {
-          "name": "cooool-mark-linux-x64.deb",
-          "browser_download_url": "https://github.com/eachann1024/cooool-mark/releases/download/v1.0.36/cooool-mark-linux-x64.deb",
-          "size": 6377554,
-          "sha256": "eccd65bd1e1a0d05b42b62eedc70132088466b49062a2c32f928033c64b422ab"
-        },
-        {
-          "name": "cooool-mark-linux-x64.AppImage",
-          "browser_download_url": "https://github.com/eachann1024/cooool-mark/releases/download/v1.0.36/cooool-mark-linux-x64.AppImage",
-          "size": 18905592,
-          "sha256": "4a93f85d0d30f3bd21ca13e6024ec9fb204fce5fb8f40c2eb4b94652ca68549f"
-        }
-      ]
+      "assets": []
     },
     {
       "version": "1.0.35",
