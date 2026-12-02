@@ -787,7 +787,7 @@ func titleNeedsTranslation(title, rawURL string) bool {
 	if HasForeignTitleScript(title) {
 		return true
 	}
-	if locales.IsChinese() && countCJK(title) == 0 && len(strings.Fields(title)) >= 3 && !sameAsHostBrand(title, rawURL) {
+	if locales.IsChinese() && countCJK(title) == 0 && len(strings.Fields(title)) >= 2 && !sameAsHostBrand(title, rawURL) {
 		return true
 	}
 	return false

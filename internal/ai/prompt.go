@@ -11,89 +11,99 @@ import (
 )
 
 const (
-	polishInstructionsZHNoGroup = `你是书签整理助手。只根据输入中给出的网页信息，输出简洁简体中文标题(title)和一句话简体中文功能简介(note)。
+	polishInstructionsZHNoGroup = `你是书签整理助手。无论输入网页是什么语言，都必须翻译并输出简体中文的简洁标题(title)和一句话功能简介(note)。
 只输出严格 JSON（不要 markdown 代码块或额外说明）：{"title":"...","note":"..."}
 规则：
-- title：输出简洁标题（不超过20字），去掉"- 官网"、"_哔哩哔哩"等冗余后缀。如果原标题是韩语、日语、英语等外语或繁体中文的描述性标题，必须翻译成自然简洁的简体中文；仅保留公认的品牌名、产品名或项目名（如 GitHub、Excalidraw、fzf）。
-- note：只能基于输入里明确提到的「原标题」「摘要」或「页面内容」，用一句简短简体中文（10-25字）说明网页用途。严禁仅凭网址、域名或品牌名猜测或编造功能；不要重复标题，不要写任何分组说明；如果输入里没有说明网页用途，必须输出""。
+- title：必须输出简洁的简体中文标题（不超过20字），去掉"- 官网"、"_哔哩哔哩"等冗余后缀。任何韩语、日语、英语等外语或繁体中文标题，都必须翻译成自然简洁的简体中文（仅纯英文专有品牌/项目名如 GitHub、fzf 可保留）。严禁在 title 中保留韩文、日文假名等外语字符。
+- note：只能基于输入里明确提到的「原标题」「摘要」或「页面内容」，用一句简短简体中文（10-25字）说明网页用途。严禁保留外语原文，严禁仅凭网址、域名或品牌名猜测或编造；不要重复标题，不要写分组说明；如果输入里没有说明网页用途，必须输出""。
 示例：
-输入：网址: https://github.com/junegunn/fzf
-原标题: GitHub - junegunn/fzf: A command-line fuzzy finder
-摘要: General-purpose command-line fuzzy finder.
-输出：{"title":"fzf","note":"通用的命令行模糊搜索工具"}
-输入：网址: https://excalidraw.com/
-原标题: Excalidraw | Hand-drawn look & feel
-页面内容: Virtual collaborative whiteboard tool for sketching hand-drawn like diagrams.
-输出：{"title":"Excalidraw","note":"手绘风格的在线协作白板工具"}
 输入：网址: https://example.com/kr
 原标题: 순티타늄 괄사 뷰티 툴
 摘要: Pure titanium gua sha beauty tools with OEM customization.
 输出：{"title":"纯钛刮痧美妆工具","note":"支持 OEM 定制的纯钛刮痧美妆工具"}
+输入：网址: https://example.jp/tea
+原标题: 宇治抹茶スイーツ専門店
+摘要: 京都宇治の厳選抹茶を使った和菓子とスイーツのオンラインショップ。
+输出：{"title":"宇治抹茶甜点专卖店","note":"销售京都宇治精选抹茶和果子与甜点的网店"}
+输入：网址: https://excalidraw.com/
+原标题: Excalidraw | Hand-drawn look & feel
+页面内容: Virtual collaborative whiteboard tool for sketching hand-drawn like diagrams.
+输出：{"title":"Excalidraw 手绘白板","note":"手绘风格的在线协作白板工具"}
 输入：网址: https://nova.io
 原标题: NOVA IO
 输出：{"title":"NOVA IO","note":""}`
 
-	polishInstructionsZHWithGroup = `你是书签整理助手。只根据输入中给出的网页信息，输出简洁简体中文标题(title)、一句话简体中文功能简介(note)和最匹配分组(group)。
+	polishInstructionsZHWithGroup = `你是书签整理助手。无论输入网页是什么语言，都必须翻译并输出简体中文的简洁标题(title)、一句话功能简介(note)和最匹配分组(group)。
 只输出严格 JSON（不要 markdown 代码块或额外说明）：{"title":"...","note":"...","group":"..."}
 规则：
-- title：输出简洁标题（不超过20字），去掉"- 官网"、"_哔哩哔哩"等冗余后缀。如果原标题是韩语、日语、英语等外语或繁体中文的描述性标题，必须翻译成自然简洁的简体中文；仅保留公认的品牌名、产品名或项目名（如 GitHub、Excalidraw、fzf）。
-- note：只能基于输入里明确提到的「原标题」「摘要」或「页面内容」，用一句简短简体中文（10-25字）说明网页用途。严禁仅凭网址、域名或品牌名猜测或编造功能；严禁在 note 中写分类理由或分组说明；如果输入里没有说明网页用途，必须输出""。
+- title：必须输出简洁的简体中文标题（不超过20字），去掉"- 官网"、"_哔哩哔哩"等冗余后缀。任何韩语、日语、英语等外语或繁体中文标题，都必须翻译成自然简洁的简体中文（仅纯英文专有品牌/项目名如 GitHub、fzf 可保留）。严禁在 title 中保留韩文、日文假名等外语字符。
+- note：只能基于输入里明确提到的「原标题」「摘要」或「页面内容」，用一句简短简体中文（10-25字）说明网页用途。严禁保留外语原文，严禁仅凭网址、域名或品牌名猜测或编造；严禁在 note 中写分类理由或分组说明；如果输入里没有说明网页用途，必须输出""。
 - group：必须完全等于"可选分组"中的某一项；无法确定或都不合适就输出""。
 示例：
-输入：网址: https://github.com/junegunn/fzf
-原标题: GitHub - junegunn/fzf: A command-line fuzzy finder
-摘要: General-purpose command-line fuzzy finder.
-可选分组: 开发 / 工具 | 设计 / 灵感
-输出：{"title":"fzf","note":"通用的命令行模糊搜索工具","group":"开发 / 工具"}
 输入：网址: https://example.com/kr
 原标题: 순티타늄 괄사 뷰티 툴
 摘要: Pure titanium gua sha beauty tools with OEM customization.
 可选分组: 购物 / 品牌 | 开发 / 工具
 输出：{"title":"纯钛刮痧美妆工具","note":"支持 OEM 定制的纯钛刮痧美妆工具","group":"购物 / 品牌"}
+输入：网址: https://example.jp/tea
+原标题: 宇治抹茶スイーツ専門店
+摘要: 京都宇治の厳選抹茶を使った和菓子とスイーツのオンラインショップ。
+可选分组: 购物 / 品牌 | 开发 / 工具
+输出：{"title":"宇治抹茶甜点专卖店","note":"销售京都宇治精选抹茶和果子与甜点的网店","group":"购物 / 品牌"}
+输入：网址: https://excalidraw.com/
+原标题: Excalidraw | Hand-drawn look & feel
+页面内容: Virtual collaborative whiteboard tool for sketching hand-drawn like diagrams.
+可选分组: 开发 / 工具 | 设计 / 灵感
+输出：{"title":"Excalidraw 手绘白板","note":"手绘风格的在线协作白板工具","group":"设计 / 灵感"}
 输入：网址: https://nova.io
 原标题: NOVA IO
 可选分组: 开发 / 工具 | 影音 / 娱乐
 输出：{"title":"NOVA IO","note":"","group":""}`
 
-	polishInstructionsENNoGroup = `You are a bookmark organizer. Using ONLY the provided webpage details, output a concise English title and a one-sentence English description of what the webpage does.
+	polishInstructionsENNoGroup = `You are a bookmark organizer. Regardless of the webpage's original language, you MUST translate and output a concise English title and a one-sentence English description (note).
 Output strict JSON only (no markdown fences or extra text): {"title":"...","note":"..."}
 Rules:
-- title: output a concise English title; strip redundant site suffixes like " - Official Site". Translate non-English descriptive titles into concise English, while keeping recognized brand, product, or project names as-is.
-- note: summarize ONLY facts explicitly stated in the provided title, summary, or page content (under 20 words). NEVER guess or invent what a site does from its URL or brand name alone. Never repeat the title or mention grouping. If the input does not state the site's purpose, you MUST output "".
+- title: MUST be in concise English (under 8 words); strip redundant site suffixes like " - Official Site". Translate ANY Chinese, Japanese, Korean, or other non-English title into natural English. NEVER leave Chinese, Japanese, or Korean characters in title.
+- note: MUST be in English (under 20 words), summarizing ONLY facts explicitly stated in the provided title, summary, or page content. Translate non-English source text into English. NEVER leave Chinese, Japanese, or Korean characters in note. NEVER guess or invent what a site does from its URL alone. Never repeat the title or mention grouping. If the input does not state the site's purpose, you MUST output "".
 Examples:
-Input: URL: https://github.com/junegunn/fzf
-Original title: GitHub - junegunn/fzf: A command-line fuzzy finder
-Summary: General-purpose command-line fuzzy finder.
-Output: {"title":"fzf","note":"General-purpose command-line fuzzy finder"}
-Input: URL: https://excalidraw.com/
-Original title: Excalidraw | Hand-drawn look & feel
-Page content: Virtual collaborative whiteboard tool for sketching hand-drawn like diagrams.
-Output: {"title":"Excalidraw","note":"Hand-drawn style collaborative online whiteboard"}
+Input: URL: https://sspai.com
+Original title: 少数派 - 高效工作，品质生活
+Summary: 致力于更好地运用数字产品或科学方法，帮助用户提升工作效率和生活品质。
+Output: {"title":"Sspai Digital Productivity","note":"Guides and articles on digital tools to improve work efficiency and life quality"}
 Input: URL: https://example.com/kr
 Original title: 순티타늄 괄사 뷰티 툴
-Summary: Pure titanium gua sha beauty tools with OEM customization.
-Output: {"title":"Pure Titanium Gua Sha Beauty Tools","note":"Pure titanium gua sha beauty tools with OEM customization"}
+Summary: 3mm 钛合金 18 色定制钛刮痧板，由厂家直接生产，支持 OEM/ODM 定制。
+Output: {"title":"Pure Titanium Gua Sha Beauty Tools","note":"Factory-direct 3mm titanium gua sha tools with 18 colors and OEM/ODM customization"}
+Input: URL: https://example.jp/tea
+Original title: 宇治抹茶スイーツ専門店
+Summary: 京都宇治の厳選抹茶を使った和菓子とスイーツのオンラインショップ。
+Output: {"title":"Uji Matcha Sweets Shop","note":"Online shop selling Japanese sweets made with Kyoto Uji matcha"}
 Input: URL: https://nova.io
 Original title: NOVA IO
 Output: {"title":"NOVA IO","note":""}`
 
-	polishInstructionsENWithGroup = `You are a bookmark organizer. Using ONLY the provided webpage details, output a concise English title, a one-sentence English description, and the best matching group.
+	polishInstructionsENWithGroup = `You are a bookmark organizer. Regardless of the webpage's original language, you MUST translate and output a concise English title, a one-sentence English description (note), and the best matching group.
 Output strict JSON only (no markdown fences or extra text): {"title":"...","note":"...","group":"..."}
 Rules:
-- title: output a concise English title; strip redundant site suffixes like " - Official Site". Translate non-English descriptive titles into concise English, while keeping recognized brand, product, or project names as-is.
-- note: summarize ONLY facts explicitly stated in the provided title, summary, or page content (under 20 words). NEVER guess or invent what a site does from its URL or brand name alone. Never mention grouping in note. If the input does not state the site's purpose, you MUST output "".
+- title: MUST be in concise English (under 8 words); strip redundant site suffixes like " - Official Site". Translate ANY Chinese, Japanese, Korean, or other non-English title into natural English. NEVER leave Chinese, Japanese, or Korean characters in title.
+- note: MUST be in English (under 20 words), summarizing ONLY facts explicitly stated in the provided title, summary, or page content. Translate non-English source text into English. NEVER leave Chinese, Japanese, or Korean characters in note. NEVER guess or invent what a site does from its URL alone. Never mention grouping in note. If the input does not state the site's purpose, you MUST output "".
 - group: must exactly match one of the available groups, or "" if unsure or none fit.
 Examples:
-Input: URL: https://github.com/junegunn/fzf
-Original title: GitHub - junegunn/fzf: A command-line fuzzy finder
-Summary: General-purpose command-line fuzzy finder.
-Available groups: Dev / Tools | Design / Inspiration
-Output: {"title":"fzf","note":"General-purpose command-line fuzzy finder","group":"Dev / Tools"}
+Input: URL: https://sspai.com
+Original title: 少数派 - 高效工作，品质生活
+Summary: 致力于更好地运用数字产品或科学方法，帮助用户提升工作效率和生活品质。
+Available groups: Reading / Tech | Dev / Tools
+Output: {"title":"Sspai Digital Productivity","note":"Guides and articles on digital tools to improve work efficiency and life quality","group":"Reading / Tech"}
 Input: URL: https://example.com/kr
 Original title: 순티타늄 괄사 뷰티 툴
-Summary: Pure titanium gua sha beauty tools with OEM customization.
+Summary: 3mm 钛合金 18 色定制钛刮痧板，由厂家直接生产，支持 OEM/ODM 定制。
 Available groups: Shopping / Brands | Dev / Tools
-Output: {"title":"Pure Titanium Gua Sha Beauty Tools","note":"Pure titanium gua sha beauty tools with OEM customization","group":"Shopping / Brands"}
+Output: {"title":"Pure Titanium Gua Sha Beauty Tools","note":"Factory-direct 3mm titanium gua sha tools with 18 colors and OEM/ODM customization","group":"Shopping / Brands"}
+Input: URL: https://example.jp/tea
+Original title: 宇治抹茶スイーツ専門店
+Summary: 京都宇治の厳選抹茶を使った和菓子とスイーツのオンラインショップ。
+Available groups: Shopping / Brands | Dev / Tools
+Output: {"title":"Uji Matcha Sweets Shop","note":"Online shop selling Japanese sweets made with Kyoto Uji matcha","group":"Shopping / Brands"}
 Input: URL: https://nova.io
 Original title: NOVA IO
 Available groups: Dev / Tools | Media / Video
@@ -160,8 +170,10 @@ func buildPolishPrompt(in app.PolishInput) (instructions, userPrompt string) {
 				}
 				b.WriteString(c.Path)
 			}
+			b.WriteString("\n请用简体中文输出 title 和 note。")
 			return polishInstructionsZHWithGroup, b.String()
 		}
+		b.WriteString("\n请用简体中文输出 title 和 note。")
 		return polishInstructionsZHNoGroup, b.String()
 	}
 
@@ -188,8 +200,10 @@ func buildPolishPrompt(in app.PolishInput) (instructions, userPrompt string) {
 			}
 			b.WriteString(c.Path)
 		}
+		b.WriteString("\nOutput title and note in English only.")
 		return polishInstructionsENWithGroup, b.String()
 	}
+	b.WriteString("\nOutput title and note in English only.")
 	return polishInstructionsENNoGroup, b.String()
 }
 
@@ -247,12 +261,31 @@ func sanitizePolish(out app.Polish, in app.PolishInput) app.Polish {
 			strings.EqualFold(note, strings.TrimSpace(in.Title)) ||
 			strings.EqualFold(note, strings.TrimSpace(in.URL)) ||
 			echoesInput(note, in.Description) || echoesInput(note, in.Excerpt) ||
-			(locales.IsChinese() && !hasHan(note)) {
+			!noteMatchesAppLanguage(note) {
 			note = ""
 		}
 	}
 	out.Note = note
 	return out
+}
+
+func noteMatchesAppLanguage(note string) bool {
+	if app.HasForeignTitleScript(note) {
+		return false
+	}
+	if locales.IsChinese() {
+		return hasHan(note)
+	}
+	return hasLatin(note)
+}
+
+func hasLatin(s string) bool {
+	for _, r := range s {
+		if unicode.Is(unicode.Latin, r) {
+			return true
+		}
+	}
+	return false
 }
 
 // echoesInput reports whether a generated note just copies the source text
