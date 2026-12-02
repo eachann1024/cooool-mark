@@ -276,10 +276,6 @@ func bindBookmarkPopoverMenu(
 			*menuOpen = false
 			copyModeText(c, a, b.URL, locales.ToastCopiedURL())
 		}
-		if m.Item(locales.ActionCopyTitle()).Icon(theme.MenuIcon(theme.IconCopy)).Disabled(b.Title == "").Chosen() {
-			*menuOpen = false
-			copyModeText(c, a, b.Title, locales.ToastCopiedTitle())
-		}
 		m.Separator()
 		if m.Item(locales.ActionEdit()).Icon(theme.MenuIcon(theme.IconEdit)).Chosen() {
 			*menuOpen = false

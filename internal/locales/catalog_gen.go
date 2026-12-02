@@ -618,16 +618,6 @@ func (msgs Messages) ActionCopyURL() string {
 	return Catalog.Format(msgs.locale, "actionCopyURL", nil)
 }
 
-// ActionCopyTitle says "Copy Title"
-// in the language the app shows.
-func ActionCopyTitle() string { return In(i18n.Locale()).ActionCopyTitle() }
-
-// ActionCopyTitle says "Copy Title"
-// in the language of msgs.
-func (msgs Messages) ActionCopyTitle() string {
-	return Catalog.Format(msgs.locale, "actionCopyTitle", nil)
-}
-
 // ActionAIPolish says "AI Polish"
 // in the language the app shows.
 func ActionAIPolish() string { return In(i18n.Locale()).ActionAIPolish() }
@@ -4234,16 +4224,6 @@ func (msgs Messages) ToastCopiedURL() string {
 	return Catalog.Format(msgs.locale, "toastCopiedURL", nil)
 }
 
-// ToastCopiedTitle says "Title copied"
-// in the language the app shows.
-func ToastCopiedTitle() string { return In(i18n.Locale()).ToastCopiedTitle() }
-
-// ToastCopiedTitle says "Title copied"
-// in the language of msgs.
-func (msgs Messages) ToastCopiedTitle() string {
-	return Catalog.Format(msgs.locale, "toastCopiedTitle", nil)
-}
-
 // ToastCopyFailed says "Copy failed: {err}"
 // in the language the app shows.
 func ToastCopyFailed(err string) string { return In(i18n.Locale()).ToastCopyFailed(err) }
@@ -4604,16 +4584,6 @@ func (msgs Messages) ActionCopyURLs(count int) string {
 	return Catalog.Format(msgs.locale, "actionCopyURLs", map[string]any{"count": count})
 }
 
-// ActionCopyTitles says "Copy {count} Titles"
-// in the language the app shows.
-func ActionCopyTitles(count int) string { return In(i18n.Locale()).ActionCopyTitles(count) }
-
-// ActionCopyTitles says "Copy {count} Titles"
-// in the language of msgs.
-func (msgs Messages) ActionCopyTitles(count int) string {
-	return Catalog.Format(msgs.locale, "actionCopyTitles", map[string]any{"count": count})
-}
-
 // ActionOpenCount says "Open {count} Bookmarks"
 // in the language the app shows.
 func ActionOpenCount(count int) string { return In(i18n.Locale()).ActionOpenCount(count) }
@@ -4652,16 +4622,6 @@ func ToastCopiedURLs(count int) string { return In(i18n.Locale()).ToastCopiedURL
 // in the language of msgs.
 func (msgs Messages) ToastCopiedURLs(count int) string {
 	return Catalog.Format(msgs.locale, "toastCopiedURLs", map[string]any{"count": count})
-}
-
-// ToastCopiedTitles says "Copied {count} titles"
-// in the language the app shows.
-func ToastCopiedTitles(count int) string { return In(i18n.Locale()).ToastCopiedTitles(count) }
-
-// ToastCopiedTitles says "Copied {count} titles"
-// in the language of msgs.
-func (msgs Messages) ToastCopiedTitles(count int) string {
-	return Catalog.Format(msgs.locale, "toastCopiedTitles", map[string]any{"count": count})
 }
 
 // ActionCopyMarkdown says "Copy as Markdown"

@@ -201,17 +201,10 @@ func (s *mainState) buildSearchInline(c *ui.Context, p *theme.Palette) {
 		if b == nil {
 			return false
 		}
-		switch {
-		case k.Key == ui.KeyC && k.Mods == ui.Cmd && !hasSel:
+		if k.Key == ui.KeyC && k.Mods == ui.Cmd && !hasSel {
 			if b.URL != "" {
 				svc.WriteClipboard(b.URL)
 				a.Say(locales.ToastCopiedURL())
-				return true
-			}
-		case k.Key == ui.KeyC && k.Mods == ui.Cmd|ui.Shift:
-			if b.Title != "" {
-				svc.WriteClipboard(b.Title)
-				a.Say(locales.ToastCopiedTitle())
 				return true
 			}
 		}
@@ -279,9 +272,6 @@ func (s *mainState) buildSearchInline(c *ui.Context, p *theme.Palette) {
 			if !s.searchHandle.Focused(c) {
 				if c.Shortcut(ui.Cmd, ui.KeyC) && !c.ShortcutRepeated() {
 					s.copyBookmarkURL(c, b.ID)
-				}
-				if c.Shortcut(ui.Cmd|ui.Shift, ui.KeyC) && !c.ShortcutRepeated() {
-					s.copyBookmarkTitle(c, b.ID)
 				}
 			}
 			if c.Shortcut(ui.Cmd, ui.KeyE) && !c.ShortcutRepeated() {

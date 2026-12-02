@@ -58,7 +58,6 @@
   "actionChange": "Change",
   "actionCopy": "Copy",
   "actionCopyURL": "Copy URL",
-  "actionCopyTitle": "Copy Title",
   "actionAIPolish": "AI Polish",
   "actionAIRePolish": "AI Re-polish",
   "actionRefreshIcon": "Refresh Icon",
@@ -522,7 +521,6 @@
     }
   },
   "toastCopiedURL": "URL copied",
-  "toastCopiedTitle": "Title copied",
   "toastCopyFailed": "Copy failed: {err}",
   "toastFileMissing": "File not found: {name}",
   "toastNoIconFetched": "No site icon found",
@@ -572,14 +570,6 @@
       }
     }
   },
-  "actionCopyTitles": "Copy {count} Titles",
-  "@actionCopyTitles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "actionOpenCount": "Open {count} Bookmarks",
   "@actionOpenCount": {
     "placeholders": {
@@ -606,14 +596,6 @@
   },
   "toastCopiedURLs": "Copied {count} bookmark URLs",
   "@toastCopiedURLs": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "toastCopiedTitles": "Copied {count} titles",
-  "@toastCopiedTitles": {
     "placeholders": {
       "count": {
         "type": "int"

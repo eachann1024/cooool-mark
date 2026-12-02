@@ -101,9 +101,6 @@ func (s *mainState) buildBookmarkMenu(c *ui.Context, m *ui.Menu, b *model.Bookma
 			if m.Item(locales.ActionCopyURLs(n)).Icon(icon(theme.IconLink)).Shortcut(ui.Cmd, ui.KeyC).Chosen() {
 				s.copyBookmarkURLs(c, ids)
 			}
-			if m.Item(locales.ActionCopyTitles(n)).Icon(icon(theme.IconCopy)).Shortcut(ui.Cmd|ui.Shift, ui.KeyC).Chosen() {
-				s.copyBookmarkTitles(c, ids)
-			}
 
 			m.Separator()
 
@@ -134,9 +131,6 @@ func (s *mainState) buildBookmarkMenu(c *ui.Context, m *ui.Menu, b *model.Bookma
 
 	if m.Item(locales.ActionCopyURL()).Icon(icon(theme.IconLink)).Shortcut(ui.Cmd, ui.KeyC).Chosen() {
 		s.copyBookmarkURL(c, b.ID)
-	}
-	if m.Item(locales.ActionCopyTitle()).Icon(icon(theme.IconCopy)).Shortcut(ui.Cmd|ui.Shift, ui.KeyC).Chosen() {
-		s.copyBookmarkTitle(c, b.ID)
 	}
 
 	m.Separator()
@@ -426,30 +420,6 @@ func (s *mainState) copyBookmarkURLs(c *ui.Context, ids []string) {
 		return
 	}
 	s.copyText(c, strings.Join(urls, "\n"), locales.ToastCopiedURLs(len(urls)))
-}
-
-func (s *mainState) copyBookmarkTitle(c *ui.Context, id string) {
-	if b := s.app.Store.Lib().Bookmark(id); b != nil && b.Title != "" {
-		s.copyText(c, b.Title, locales.ToastCopiedTitle())
-	}
-}
-
-func (s *mainState) copyBookmarkTitles(c *ui.Context, ids []string) {
-	lib := s.app.Store.Lib()
-	titles := make([]string, 0, len(ids))
-	for _, id := range ids {
-		if b := lib.Bookmark(id); b != nil && b.Title != "" {
-			titles = append(titles, b.Title)
-		}
-	}
-	if len(titles) == 0 {
-		return
-	}
-	if len(titles) == 1 {
-		s.copyText(c, titles[0], locales.ToastCopiedTitle())
-		return
-	}
-	s.copyText(c, strings.Join(titles, "\n"), locales.ToastCopiedTitles(len(titles)))
 }
 
 func formatBookmarkMarkdown(b *model.Bookmark) string {

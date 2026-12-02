@@ -514,14 +514,6 @@ func (s *mainState) handleGlobalShortcuts(c *ui.Context) {
 		}
 	}
 
-	if c.Shortcut(ui.Cmd|ui.Shift, ui.KeyC) && !c.ShortcutRepeated() {
-		if len(sel) > 1 {
-			s.copyBookmarkTitles(c, sel)
-		} else {
-			s.copyBookmarkTitle(c, sel[0])
-		}
-	}
-
 	if (c.Shortcut(0, ui.KeyBackspace) || c.Shortcut(0, ui.KeyDelete)) && !c.ShortcutRepeated() {
 		s.clearSelection()
 		a.Delete(sel...)
