@@ -4624,24 +4624,22 @@ func (msgs Messages) ToastCopiedURLs(count int) string {
 	return Catalog.Format(msgs.locale, "toastCopiedURLs", map[string]any{"count": count})
 }
 
-// ActionCopyMarkdown says "Copy as Markdown"
+// ActionCopyForAI says "Copy for AI"
 // in the language the app shows.
-func ActionCopyMarkdown() string { return In(i18n.Locale()).ActionCopyMarkdown() }
+func ActionCopyForAI() string { return In(i18n.Locale()).ActionCopyForAI() }
 
-// ActionCopyMarkdown says "Copy as Markdown"
+// ActionCopyForAI says "Copy for AI"
 // in the language of msgs.
-func (msgs Messages) ActionCopyMarkdown() string {
-	return Catalog.Format(msgs.locale, "actionCopyMarkdown", nil)
+func (msgs Messages) ActionCopyForAI() string {
+	return Catalog.Format(msgs.locale, "actionCopyForAI", nil)
 }
 
-// ToastCopiedMarkdownCount says "Copied {count} bookmarks as Markdown"
+// ToastCopiedForAI says "Copied for AI editing"
 // in the language the app shows.
-func ToastCopiedMarkdownCount(count int) string {
-	return In(i18n.Locale()).ToastCopiedMarkdownCount(count)
-}
+func ToastCopiedForAI() string { return In(i18n.Locale()).ToastCopiedForAI() }
 
-// ToastCopiedMarkdownCount says "Copied {count} bookmarks as Markdown"
+// ToastCopiedForAI says "Copied for AI editing"
 // in the language of msgs.
-func (msgs Messages) ToastCopiedMarkdownCount(count int) string {
-	return Catalog.Format(msgs.locale, "toastCopiedMarkdownCount", map[string]any{"count": count})
+func (msgs Messages) ToastCopiedForAI() string {
+	return Catalog.Format(msgs.locale, "toastCopiedForAI", nil)
 }

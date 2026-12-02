@@ -178,8 +178,8 @@ func (s *mainState) buildSubPill(c *ui.Context, p *theme.Palette, lib *model.Lib
 				a.Win.ShowEditor(app.EditorRequest{GroupID: g.ID, SubID: sub.ID})
 			}
 		}
-		if m.Item(locales.ActionCopyMarkdown()).Icon(theme.MenuIcon(theme.IconCopy)).Disabled(len(lib.In(g.ID, sub.ID)) == 0).Chosen() {
-			s.copySubMarkdown(c, g.ID, sub.ID)
+		if m.Item(locales.ActionCopyForAI()).Icon(theme.MenuIcon(theme.IconSparkle)).Chosen() {
+			s.copySubForAI(c, g.ID, sub.ID)
 		}
 		m.Separator()
 		if len(lib.Groups) > 1 {

@@ -455,6 +455,6 @@
   "actionMoveCount": "移动 {count} 个书签…",
   "actionDeleteCount": "删除 {count} 个书签",
   "toastCopiedURLs": "已复制 {count} 个书签地址",
-  "actionCopyMarkdown": "复制为 Markdown",
-  "toastCopiedMarkdownCount": "已复制 {count} 个书签（Markdown）"
+  "actionCopyForAI": "复制到 AI",
+  "toastCopiedForAI": "已复制到剪贴板，可直接发给 AI 修改"
 }

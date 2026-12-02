@@ -92,6 +92,9 @@ func Fresh() *model.Library {
 // Dir is the library folder.
 func (s *Store) Dir() string { return *s.dir.Load() }
 
+// FilePath is the full path to bookmarks.json.
+func (s *Store) FilePath() string { return filepath.Join(s.Dir(), fileName) }
+
 // IconsDir is where fetched icons go.
 func (s *Store) IconsDir() string { return filepath.Join(s.Dir(), "icons") }
 

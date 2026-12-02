@@ -602,13 +602,6 @@
       }
     }
   },
-  "actionCopyMarkdown": "Copy as Markdown",
-  "toastCopiedMarkdownCount": "Copied {count} bookmarks as Markdown",
-  "@toastCopiedMarkdownCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  }
+  "actionCopyForAI": "Copy for AI",
+  "toastCopiedForAI": "Copied for AI editing"
 }
