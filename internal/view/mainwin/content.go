@@ -727,7 +727,7 @@ func (s *mainState) buildBookmarkListRow(c *ui.Context, p *theme.Palette, g *mod
 		hovered := row.Hovered()
 		showsNote := a.Settings.ShowNote && b.Note != ""
 		dom := shortDomain(b.URL)
-		showsDom := dom != "" && (hovered || selected || *menuOpen)
+		showsDom := dom != "" && (hovered || selected || *menuOpen || menuShown)
 		titleCut := widget.TextTruncated(c, titleH, b.Title, 13.5, 0, 1)
 		noteCut := showsNote && widget.TextTruncated(c, noteH, b.Note, 12, 0, 1)
 		domCut := showsDom && widget.TextTruncated(c, domH, dom, 12, 0, 1)
@@ -780,7 +780,7 @@ func (s *mainState) buildBookmarkListRow(c *ui.Context, p *theme.Palette, g *mod
 				})
 			})
 
-			if hovered || selected || *menuOpen {
+			if hovered || selected || *menuOpen || menuShown {
 				ui.Row(c).Gap(2).AlignItems(ui.Center).Shrink(0).Children(func() {
 					if dom != "" {
 						ui.Text(c, dom).FontSize(12).TextColor(p.Muted).MaxWidth(150).SingleLine().Margin(0, 6, 0, 0).Bind(domH)
@@ -896,10 +896,10 @@ func (s *mainState) buildBookmarkGridCard(c *ui.Context, p *theme.Palette, g *mo
 	switch {
 	case dragOver:
 		cardBg = softAccentBg(p)
-		card.Background(cardBg).Border(2, p.Accent).BorderStyle(ui.BorderDashed)
+		card.Background(cardBg).Border(1, p.Accent).BorderStyle(ui.BorderDashed)
 	case selected || menuShown:
 		cardBg = softAccentBg(p)
-		card.Background(cardBg).Border(1.5, p.Accent)
+		card.Background(cardBg).Border(1, p.Accent)
 	case polished:
 		cardBg = softAccentBg(p)
 		card.Background(cardBg).Border(1, p.Line)
