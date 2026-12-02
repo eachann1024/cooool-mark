@@ -2308,16 +2308,6 @@ func (msgs Messages) SettingsLanguage() string {
 	return Catalog.Format(msgs.locale, "settingsLanguage", nil)
 }
 
-// SettingsLanguageSystem says "System Default"
-// in the language the app shows.
-func SettingsLanguageSystem() string { return In(i18n.Locale()).SettingsLanguageSystem() }
-
-// SettingsLanguageSystem says "System Default"
-// in the language of msgs.
-func (msgs Messages) SettingsLanguageSystem() string {
-	return Catalog.Format(msgs.locale, "settingsLanguageSystem", nil)
-}
-
 // SettingsOpenAtLogin says "Launch at Login"
 // in the language the app shows.
 func SettingsOpenAtLogin() string { return In(i18n.Locale()).SettingsOpenAtLogin() }

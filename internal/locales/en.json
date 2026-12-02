@@ -254,7 +254,6 @@
   "settingsPageEngines": "Search engines",
   "settingsEnginesEmpty": "No search templates yet. Paste a search results page when adding a bookmark",
   "settingsLanguage": "Language",
-  "settingsLanguageSystem": "System Default",
   "settingsOpenAtLogin": "Launch at Login",
   "settingsOpenAtLoginErr": "Unable to update launch at login",
   "settingsLaunchInBackground": "Launch in Background",

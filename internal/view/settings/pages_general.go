@@ -26,9 +26,9 @@ func (s *state) pageGeneral(c *ui.Context, p *theme.Palette) {
 				a.SaveSettings()
 			},
 		)
-		segmentedRow(c, p, locales.SettingsLanguage(), localeSelection(mygo.App.ChosenLocale()),
-			[]string{locales.SettingsLanguageSystem(), "简体中文", "English"},
-			[]string{"", "zh-Hans", "en"},
+		segmentedRow(c, p, locales.SettingsLanguage(), localeSelection(mygo.App.Locale()),
+			[]string{"简体中文", "English"},
+			[]string{"zh-Hans", "en"},
 			func(v string) {
 				mygo.App.SetLocale(v)
 			},
@@ -101,15 +101,10 @@ func (s *state) pageGeneral(c *ui.Context, p *theme.Palette) {
 }
 
 func localeSelection(tag string) string {
-	low := strings.ToLower(strings.TrimSpace(tag))
-	switch {
-	case strings.HasPrefix(low, "zh"):
+	if strings.HasPrefix(strings.ToLower(strings.TrimSpace(tag)), "zh") {
 		return "zh-Hans"
-	case strings.HasPrefix(low, "en"):
-		return "en"
-	default:
-		return ""
 	}
+	return "en"
 }
 
 type shortcutItem struct {

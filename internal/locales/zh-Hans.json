@@ -226,7 +226,6 @@
   "settingsPageEngines": "搜索引擎",
   "settingsEnginesEmpty": "还没有搜索模板，新建书签时粘贴搜索结果页即可创建",
   "settingsLanguage": "语言",
-  "settingsLanguageSystem": "跟随系统",
   "settingsOpenAtLogin": "开机自动启动",
   "settingsOpenAtLoginErr": "无法设置开机启动",
   "settingsLaunchInBackground": "启动时不显示主窗口",
