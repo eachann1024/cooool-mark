@@ -75,5 +75,10 @@ jobs:
 
           wait "$pid_win"
           wait "$pid_mac"
-          echo "==> Running go test ./..."
-          go test ./...
+          test_files="$(git ls-files '*_test.go')"
+          if [ -n "$test_files" ]; then
+            echo "==> Running go test ./..."
+            go test ./...
+          else
+            echo "==> Skipping go test: no _test.go files in the repository"
+          fi

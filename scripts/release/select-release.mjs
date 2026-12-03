@@ -399,7 +399,6 @@ async function main() {
     channel,
     version,
     release_tag: tag,
-    auto_bump: autoBump,
   });
   summary(`准备发布 Cooool Mark ${tag}（channel=${channel}, autoBump=${autoBump}, commits=${userCommits.length}）`);
 }

@@ -227,36 +227,6 @@ export function fetchGithubReleaseByTag(tag, repo = REPO) {
   return JSON.parse(gh(["api", `repos/${repo}/releases/tags/${encodeURIComponent(tag)}`]));
 }
 
-export function syncFeedFromGithub({
-  repo = REPO,
-  outPath = FEED_PATH,
-  write = true,
-  tagRelease = null,
-  fallbackHashes = {},
-  updatedAt = new Date().toISOString(),
-  includePrerelease = false,
-} = {}) {
-  const releases = fetchGithubReleases(repo, { includePrerelease });
-  if (tagRelease?.tag_name) {
-    const merged = releases.filter((item) => item?.tag_name !== tagRelease.tag_name);
-    merged.unshift(tagRelease);
-    releases.splice(0, releases.length, ...merged);
-  }
-  const feed = buildFeedFromReleases(releases, {
-    repo,
-    updatedAt,
-    fallbackHashes,
-    fallbackHashesTag: tagRelease?.tag_name || "",
-    includePrerelease,
-  });
-  const json = formatFeedJson(feed);
-  if (write) {
-    mkdirSync(dirname(outPath), { recursive: true });
-    writeFileSync(outPath, json, "utf8");
-  }
-  return { feed, json };
-}
-
 export function syncFeedsFromGithub({
   repo = REPO,
   stableOutPath = FEED_PATH,

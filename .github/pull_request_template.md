@@ -4,5 +4,5 @@
 
 ## Verification
 
-- [ ] `go vet ./...`
-- [ ] `go tool mygo build`
+- [ ] `bun run build`
+- [ ] Screenshots attached for UI changes

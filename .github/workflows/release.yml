@@ -53,7 +53,6 @@ jobs:
       channel: ${{ steps.check.outputs.channel || 'nightly' }}
       version: ${{ steps.check.outputs.version }}
       release_tag: ${{ steps.check.outputs.release_tag }}
-      auto_bump: ${{ steps.check.outputs.auto_bump || 'false' }}
       sync_only_tag: ${{ steps.check.outputs.sync_only_tag || '' }}
     steps:
       - uses: actions/checkout@v4
