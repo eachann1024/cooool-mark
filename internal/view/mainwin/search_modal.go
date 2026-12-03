@@ -196,6 +196,13 @@ func (s *mainState) buildSearchInline(c *ui.Context, p *theme.Palette) {
 				k.SetText("")
 				return true
 			}
+			if strings.TrimSpace(k.Text()) == "" {
+				if eng := a.LastEngine(); eng != nil {
+					s.lockEngine(nil, eng, "", "")
+					k.SetText("")
+					return true
+				}
+			}
 		}
 		b := selectedSearchBookmark(hits, isURL, s.searchIdx)
 		if b == nil {

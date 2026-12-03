@@ -1183,6 +1183,30 @@ func (a *App) ToastAction() {
 
 // ---- opening ----
 
+// LastEngine returns the most recently used search engine (template bookmark),
+// or nil if none has been used or it is no longer a live template.
+func (a *App) LastEngine() *model.Bookmark {
+	if a == nil || a.Store == nil || a.Settings.LastEngineID == "" {
+		return nil
+	}
+	b := a.Store.Lib().Bookmark(a.Settings.LastEngineID)
+	if b == nil || b.InTrash() || !b.IsTemplate() {
+		return nil
+	}
+	return b
+}
+
+// SetLastEngine records the most recently used search engine and persists it.
+func (a *App) SetLastEngine(id string) {
+	if a == nil || id == "" || a.Settings.LastEngineID == id {
+		return
+	}
+	a.Settings.LastEngineID = id
+	_ = a.patchSavedSettings(func(s *model.Settings) {
+		s.LastEngineID = id
+	})
+}
+
 // Open opens a bookmark in the default browser. A template needs
 // its query (call with the query; "" opens the URL with {query} removed).
 func (a *App) Open(b *model.Bookmark, query string) bool {
@@ -1200,6 +1224,9 @@ func (a *App) Open(b *model.Bookmark, query string) bool {
 		}
 		a.SayErr(locales.ToastOpenFailed(title), locales.ActionRetry(), func() { a.Open(b, query) })
 		return false
+	}
+	if b.IsTemplate() && strings.TrimSpace(query) != "" {
+		a.SetLastEngine(b.ID)
 	}
 	if a.Win.HideSummoned != nil {
 		a.Win.HideSummoned()

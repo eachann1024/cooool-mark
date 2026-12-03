@@ -430,6 +430,9 @@ type Settings struct {
 	LastGroup string `json:"lastGroup,omitempty"`
 	LastSub   string `json:"lastSub,omitempty"`
 
+	// Last search engine (template bookmark ID) used to search.
+	LastEngineID string `json:"lastEngineId,omitempty"`
+
 	// Last group per summon mode, restored on launch.
 	NotchGroup string `json:"notchGroup,omitempty"`
 	TrayGroup  string `json:"trayGroup,omitempty"`

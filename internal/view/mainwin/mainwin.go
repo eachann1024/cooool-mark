@@ -343,6 +343,15 @@ func (s *mainState) openSearch(c *ui.Context, initial string, selectAll bool) {
 	}
 }
 
+func (s *mainState) openSearchWithEngine(c *ui.Context, eng *model.Bookmark) {
+	if eng == nil {
+		return
+	}
+	s.searchOpen = true
+	s.searchScope = ""
+	s.lockEngine(c, eng, "", "")
+}
+
 func (s *mainState) closeSearch(c *ui.Context) {
 	s.searchOpen = false
 	s.clearSearch()
@@ -434,6 +443,12 @@ func (s *mainState) handleGlobalShortcuts(c *ui.Context) {
 	if c.Shortcut(ui.Cmd|ui.Shift, ui.KeyBracketRight) && !c.ShortcutRepeated() {
 		s.stepGroup(1)
 		return
+	}
+	if !a.UpdateNotesOpen {
+		if eng := a.LastEngine(); eng != nil && c.Shortcut(0, ui.KeyTab) && !c.ShortcutRepeated() {
+			s.openSearchWithEngine(c, eng)
+			return
+		}
 	}
 	if ch, ok := widget.TypedSearchKey(c); ok {
 		s.openSearch(c, ch, false)
