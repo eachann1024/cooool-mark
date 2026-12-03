@@ -671,20 +671,10 @@ func rowIconAction(c *ui.Context, p *theme.Palette, icon *ui.SVG, label string, 
 
 func (s *mainState) buildBookmarkHoverActions(c *ui.Context, p *theme.Palette, b *model.Bookmark, menuOpen *bool, size, iconSize float32) {
 	a := s.app
-	openBtn := rowIconAction(c, p, theme.IconExternal, locales.ActionOpen(), size, iconSize, false)
-	s.releaseFocus(c, openBtn, nil)
-	if openBtn.Clicked() {
-		s.activateBookmark(c, b)
-	}
 	editBtn := rowIconAction(c, p, theme.IconEdit, locales.ActionEdit(), size, iconSize, false)
 	s.releaseFocus(c, editBtn, nil)
 	if editBtn.Clicked() && a.Win.ShowEditor != nil {
 		a.Win.ShowEditor(app.EditorRequest{ID: b.ID})
-	}
-	moveBtn := rowIconAction(c, p, theme.IconMove, locales.ActionMoveTo(), size, iconSize, false)
-	s.releaseFocus(c, moveBtn, nil)
-	if moveBtn.Clicked() {
-		s.openMoveModal([]string{b.ID})
 	}
 	delBtn := rowIconAction(c, p, theme.IconTrash, locales.ActionDelete(), size, iconSize, true)
 	s.releaseFocus(c, delBtn, nil)

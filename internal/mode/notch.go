@@ -823,7 +823,6 @@ func (n *notchMode) renderTile(c *ui.Context, b *model.Bookmark, selected bool, 
 		openOrLock(b)
 	}
 	bindBookmarkPopoverMenu(c, n.app, tile, b, modeMenuOptions(&theme.Dark), menuOpen,
-		func() { openOrLock(b) },
 		n.collapse,
 		n.syncOpenHeight,
 	)

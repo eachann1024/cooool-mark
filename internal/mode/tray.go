@@ -616,7 +616,6 @@ func (t *trayMode) view(c *ui.Context, detached bool) {
 								openOrLock(b)
 							}
 							bindBookmarkPopoverMenu(c, t.app, btn, b, modeMenuOptions(p), &menuOpenThisFrame,
-								func() { openOrLock(b) },
 								func() {
 									if !detached {
 										t.hideAttached()
@@ -659,7 +658,6 @@ func (t *trayMode) view(c *ui.Context, detached bool) {
 						openOrLock(b)
 					}
 					bindBookmarkPopoverMenu(c, t.app, btn, b, modeMenuOptions(p), &menuOpenThisFrame,
-						func() { openOrLock(b) },
 						func() {
 							if !detached {
 								t.hideAttached()

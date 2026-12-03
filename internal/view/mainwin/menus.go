@@ -108,28 +108,11 @@ func (s *mainState) buildBookmarkMenu(c *ui.Context, m *ui.Menu, b *model.Bookma
 
 			m.Separator()
 
-			if m.Item(locales.ActionOpenCount(n)).Icon(icon(theme.IconExternal)).Shortcut(0, ui.KeyEnter).Chosen() {
-				s.openBookmarks(c, ids)
-			}
-			if m.Item(locales.ActionMoveCount(n)).Icon(icon(theme.IconMove)).Shortcut(ui.Cmd|ui.Shift, ui.KeyM).Chosen() {
-				s.openMoveModal(ids)
-			}
-
-			m.Separator()
-
 			if m.Item(locales.ActionDeleteCount(n)).Icon(icon(theme.IconTrash)).IconColor(s.pal.Danger).Danger().Shortcut(0, ui.KeyBackspace).Chosen() {
 				s.clearSelection()
 				a.Delete(ids...)
 			}
 			return
-		}
-	}
-
-	if m.Item(locales.ActionOpen()).Icon(icon(theme.IconExternal)).Shortcut(0, ui.KeyEnter).Chosen() {
-		if s.searchOpen {
-			s.activateSearchBookmark(c, b)
-		} else {
-			s.activateBookmark(c, b)
 		}
 	}
 
@@ -146,9 +129,6 @@ func (s *mainState) buildBookmarkMenu(c *ui.Context, m *ui.Menu, b *model.Bookma
 		if a.Win.ShowEditor != nil {
 			a.Win.ShowEditor(app.EditorRequest{ID: b.ID})
 		}
-	}
-	if m.Item(locales.ActionMoveTo()).Icon(icon(theme.IconMove)).Shortcut(ui.Cmd|ui.Shift, ui.KeyM).Chosen() {
-		s.openMoveModal([]string{b.ID})
 	}
 	busy := a.IsEnriching(b.ID)
 	if a.AI != nil && a.AI.Status().Ready {

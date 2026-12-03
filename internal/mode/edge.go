@@ -786,7 +786,6 @@ func (e *edgeMode) renderRow(c *ui.Context, p *theme.Palette, b *model.Bookmark,
 		openOrLock(b)
 	}
 	bindBookmarkPopoverMenu(c, e.app, row, b, modeMenuOptions(p), menuOpen,
-		func() { openOrLock(b) },
 		e.collapse,
 		nil,
 	)

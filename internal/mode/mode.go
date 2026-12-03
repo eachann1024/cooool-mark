@@ -260,18 +260,11 @@ func bindBookmarkPopoverMenu(
 	b *model.Bookmark,
 	opts ui.PopoverMenuOptions,
 	menuOpen *bool,
-	onOpen func(),
 	onEdit func(),
 	onDelete func(),
 ) {
 	el.PopoverMenu(func(m *ui.Menu) {
 		*menuOpen = true
-		if m.Item(locales.ActionOpen()).Icon(theme.MenuIcon(theme.IconExternal)).Chosen() {
-			*menuOpen = false
-			if onOpen != nil {
-				onOpen()
-			}
-		}
 		if m.Item(locales.ActionCopyURL()).Icon(theme.MenuIcon(theme.IconLink)).Disabled(b.URL == "").Chosen() {
 			*menuOpen = false
 			copyModeText(c, a, b.URL, locales.ToastCopiedURL())
