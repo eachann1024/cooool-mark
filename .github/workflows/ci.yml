@@ -51,7 +51,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/go-build
-          key: go-build-ci-${{ runner.os }}-${{ runner.arch }}-go1.27-${{ github.sha }}
+          key: go-build-ci-${{ runner.os }}-${{ runner.arch }}-go1.27-${{ hashFiles('go.sum') }}
           restore-keys: |
             go-build-ci-${{ runner.os }}-${{ runner.arch }}-go1.27-
       - name: Cross-platform vet, build, and test

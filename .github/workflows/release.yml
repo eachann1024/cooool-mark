@@ -4,23 +4,8 @@
 name: Release
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - 'updates/feed.json'
-      - 'docs/**'
-      - 'README.md'
-      - 'README.en.md'
-      - 'AGENTS.md'
-      - 'LICENSE'
-      - 'NOTICE'
-      - 'THIRD_PARTY_NOTICES.md'
-      - '.github/pull_request_template.md'
-      - '.github/workflows/ci.yml'
-      - 'scripts/build_readme_svgs.py'
-      - '**/*_test.go'
   schedule:
-    # 每日兜底补偿：若此前 push 触发失败或被取消，自动从上一版补发积压改动。
+    # 每日定时自动发版（无面向用户的新提交或与上次发版 SHA 一致时秒退）。
     - cron: '0 0 * * *'
   workflow_dispatch:
     inputs:
@@ -50,12 +35,7 @@ jobs:
     name: Select version and release notes
     if: >-
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-        github.event_name == 'schedule' ||
-        (github.event_name == 'push' &&
-          !(github.event.commits[1] == null &&
-            github.event.head_commit.author.name == 'github-actions[bot]' &&
-            startsWith(github.event.head_commit.message, 'chore(release): v'))))
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -80,7 +60,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          PUBLISH: ${{ github.event_name == 'push' || github.event_name == 'schedule' || inputs.publish == true }}
+          PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish == true }}
           FORCE: ${{ inputs.force == true }}
         run: node scripts/release/select-release.mjs
       - uses: actions/upload-artifact@v4
@@ -96,7 +76,7 @@ jobs:
     needs: [prepare]
     if: needs.prepare.outputs.should_build == 'yes' && github.ref == 'refs/heads/main'
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -119,7 +99,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/go-build
-          key: go-build-release-${{ runner.os }}-${{ runner.arch }}-go1.27-${{ github.sha }}
+          key: go-build-release-${{ runner.os }}-${{ runner.arch }}-go1.27-${{ hashFiles('go.sum') }}
           restore-keys: |
             go-build-release-${{ runner.os }}-${{ runner.arch }}-go1.27-
             go-build-ci-${{ runner.os }}-${{ runner.arch }}-go1.27-
@@ -166,7 +146,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/go-build
-          key: go-build-release-${{ runner.os }}-${{ runner.arch }}-go1.27-${{ github.sha }}
+          key: go-build-release-${{ runner.os }}-${{ runner.arch }}-go1.27-${{ hashFiles('go.sum') }}
           restore-keys: |
             go-build-release-${{ runner.os }}-${{ runner.arch }}-go1.27-
             go-build-ci-${{ runner.os }}-${{ runner.arch }}-go1.27-

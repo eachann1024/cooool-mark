@@ -35,13 +35,35 @@ function resolveTargetArches() {
   return [process.env.COOOOL_ARCH || process.arch];
 }
 
-function runAsync(cmd, args) {
+const DMG_TIMEOUT_MS = Number(process.env.COOOOL_DMG_TIMEOUT_MS || 5 * 60 * 1000);
+
+function runAsync(cmd, args, { timeoutMs = 0 } = {}) {
   return new Promise((resolvePromise, rejectPromise) => {
     const child = spawn(cmd, args, { stdio: "inherit", cwd: ROOT });
-    child.on("error", rejectPromise);
-    child.on("close", (code) => {
-      if (code === 0) resolvePromise();
-      else rejectPromise(new Error(`${cmd} ${args.join(" ")} exited ${code}`));
+    let settled = false;
+    let timer = null;
+    let killTimer = null;
+
+    const finish = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      if (killTimer) clearTimeout(killTimer);
+      fn(value);
+    };
+
+    if (timeoutMs > 0) {
+      timer = setTimeout(() => {
+        child.kill("SIGTERM");
+        killTimer = setTimeout(() => child.kill("SIGKILL"), 5000);
+        finish(rejectPromise, new Error(`${cmd} ${args.join(" ")} timed out after ${timeoutMs}ms`));
+      }, timeoutMs);
+    }
+
+    child.on("error", (err) => finish(rejectPromise, err));
+    child.on("close", (code, signal) => {
+      if (code === 0) finish(resolvePromise);
+      else finish(rejectPromise, new Error(`${cmd} ${args.join(" ")} exited ${code ?? signal}`));
     });
   });
 }
@@ -51,17 +73,21 @@ async function createDmgWithRetry(stageDir, outDmg) {
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
       rmSync(outDmg, { force: true });
-      await runAsync("hdiutil", [
-        "create",
-        "-volname",
-        APP_NAME,
-        "-srcfolder",
-        stageDir,
-        "-ov",
-        "-format",
-        "UDZO",
-        outDmg,
-      ]);
+      await runAsync(
+        "hdiutil",
+        [
+          "create",
+          "-volname",
+          APP_NAME,
+          "-srcfolder",
+          stageDir,
+          "-ov",
+          "-format",
+          "UDZO",
+          outDmg,
+        ],
+        { timeoutMs: DMG_TIMEOUT_MS },
+      );
       return;
     } catch (err) {
       lastError = err;
@@ -75,7 +101,7 @@ export async function packageRelease(arches = resolveTargetArches()) {
   const version = applyReleasePlanVersion();
   mkdirSync(RELEASE_DIR, { recursive: true });
 
-  const dmgTasks = [];
+  const dmgPaths = [];
   for (const rawArch of arches) {
     const goarch = normalizeArch(rawArch);
     const dmgName = installerFor({ platform: "macos", arch: rawArch, kind: "dmg" });
@@ -94,30 +120,19 @@ export async function packageRelease(arches = resolveTargetArches()) {
 
     const stageDir = mkdtempSync(join(tmpdir(), "cooool-mark-dmg-"));
     const stagedApp = join(stageDir, `${APP_NAME}.app`);
+    const dmgPath = join(RELEASE_DIR, dmgName);
     try {
       cloneDir(appBundle, stagedApp);
       run("codesign", ["--verify", "--verbose=2", stagedApp]);
       symlinkSync("/Applications", join(stageDir, "Applications"));
-    } catch (err) {
+      await createDmgWithRetry(stageDir, dmgPath);
+      assert.ok(existsSync(dmgPath), `Failed to create ${dmgName}`);
+      dmgPaths.push(dmgPath);
+    } finally {
       rmSync(stageDir, { recursive: true, force: true });
-      throw err;
     }
-
-    const dmgPath = join(RELEASE_DIR, dmgName);
-    dmgTasks.push(
-      (async () => {
-        try {
-          await createDmgWithRetry(stageDir, dmgPath);
-          assert.ok(existsSync(dmgPath), `Failed to create ${dmgName}`);
-          return dmgPath;
-        } finally {
-          rmSync(stageDir, { recursive: true, force: true });
-        }
-      })(),
-    );
   }
 
-  const dmgPaths = await Promise.all(dmgTasks);
   console.log(`Packaged Cooool Mark v${version}:`);
   for (const dmgPath of dmgPaths) console.log(`  ${dmgPath}`);
 }
