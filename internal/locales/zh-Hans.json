@@ -309,7 +309,7 @@
   "aiLocalSuffix": "{name}（本地）",
   "aiOpenAINamed": "OpenAI（{model}）",
   "aiErrConfigureOpenAI": "请配置 OpenAI API 地址和模型名称",
-  "aiErrURLScheme": "API 地址需以 http:// 或 https:// 开头",
+  "aiErrURLScheme": "远程 API 地址须使用 HTTPS，本机和局域网地址可使用 HTTP。",
   "aiErrNotEnabled": "AI 润色未启用",
   "aiErrLocalNotDownloaded": "本地模型尚未下载",
   "aiErrUnknownModel": "未知的本地模型：{name}",

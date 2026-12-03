@@ -410,7 +410,17 @@ func openDownloadStream(ctx context.Context, rawURL string) (io.ReadCloser, int6
 		return nil, 0, err
 	}
 	req.Header.Set("User-Agent", userAgent())
-	resp, err := sharedHTTPClient.Do(req)
+	client := *sharedHTTPClient
+	client.CheckRedirect = func(next *http.Request, via []*http.Request) error {
+		if len(via) >= 10 {
+			return errors.New("stopped after 10 redirects")
+		}
+		if next.URL.Scheme != "https" {
+			return errors.New("update download redirect requires HTTPS")
+		}
+		return nil
+	}
+	resp, err := client.Do(req)
 	if err != nil {
 		cancel()
 		return nil, 0, err

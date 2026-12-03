@@ -7,6 +7,8 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/netip"
+	"net/url"
 	"strings"
 
 	"cooool-mark/internal/app"
@@ -17,6 +19,25 @@ import (
 type chatMessage struct {
 	Role    string `json:"role"`
 	Content string `json:"content"`
+}
+
+func openAIURLAllowed(u *url.URL) bool {
+	host := u.Hostname()
+	if host == "" {
+		return false
+	}
+	switch u.Scheme {
+	case "https":
+		return true
+	case "http":
+		if ip, err := netip.ParseAddr(host); err == nil {
+			return ip.IsLoopback() || ip.IsPrivate()
+		}
+		host = strings.TrimSuffix(strings.ToLower(host), ".")
+		return host == "localhost" || strings.HasSuffix(host, ".local")
+	default:
+		return false
+	}
 }
 
 func polishOpenAI(ctx context.Context, s model.Settings, in app.PolishInput) (app.Polish, error) {
@@ -72,12 +93,27 @@ func polishOpenAICompat(
 	if err != nil {
 		return app.Polish{}, err
 	}
+	if !openAIURLAllowed(req.URL) {
+		return app.Polish{}, errors.New(locales.AiErrURLScheme())
+	}
 	req.Header.Set("Content-Type", "application/json")
 	if apiKey != "" {
 		req.Header.Set("Authorization", "Bearer "+apiKey)
 	}
 
 	client := newHTTPClient(s, 0)
+	client.CheckRedirect = func(next *http.Request, via []*http.Request) error {
+		if len(via) >= 10 {
+			return errors.New("stopped after 10 redirects")
+		}
+		if via[len(via)-1].URL.Scheme == "https" && next.URL.Scheme == "http" {
+			return errors.New("HTTPS redirect cannot downgrade to HTTP")
+		}
+		if !openAIURLAllowed(next.URL) {
+			return errors.New(locales.AiErrURLScheme())
+		}
+		return nil
+	}
 	resp, err := client.Do(req)
 	if err != nil {
 		return app.Polish{}, errors.New(locales.AiErrRequestFailed(err.Error()))

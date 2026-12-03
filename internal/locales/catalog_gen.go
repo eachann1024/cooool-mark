@@ -3150,11 +3150,11 @@ func (msgs Messages) AiErrConfigureOpenAI() string {
 	return Catalog.Format(msgs.locale, "aiErrConfigureOpenAI", nil)
 }
 
-// AiErrURLScheme says "API URL must start with http:// or https://"
+// AiErrURLScheme says "Use HTTPS for the API URL. HTTP is allowed for local and private network addresses."
 // in the language the app shows.
 func AiErrURLScheme() string { return In(i18n.Locale()).AiErrURLScheme() }
 
-// AiErrURLScheme says "API URL must start with http:// or https://"
+// AiErrURLScheme says "Use HTTPS for the API URL. HTTP is allowed for local and private network addresses."
 // in the language of msgs.
 func (msgs Messages) AiErrURLScheme() string {
 	return Catalog.Format(msgs.locale, "aiErrURLScheme", nil)

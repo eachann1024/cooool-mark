@@ -10,7 +10,7 @@ package store
 
 import (
 	"context"
-	"crypto/sha1"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -106,11 +106,10 @@ func (s *Store) IconPath(icon model.Icon) string {
 	return filepath.Join(s.Dir(), filepath.FromSlash(icon.Image))
 }
 
-// SaveIcon stores image bytes under icons/<sha1>.<ext> and returns the
+// SaveIcon stores image bytes under icons/<sha256>.<ext> and returns the
 // value for Icon.Image.
 func (s *Store) SaveIcon(data []byte, ext string) (string, error) {
-	sum := sha1.Sum(data)
-	name := "icons/" + hex.EncodeToString(sum[:10]) + ext
+	name := "icons/" + hash(data) + ext
 	path := filepath.Join(s.Dir(), filepath.FromSlash(name))
 	if _, err := os.Stat(path); err == nil {
 		return name, nil
@@ -652,7 +651,10 @@ func read(path string) (*model.Library, string, error) {
 	return &lib, hash(data), nil
 }
 
-func hash(b []byte) string { s := sha1.Sum(b); return hex.EncodeToString(s[:]) }
+func hash(b []byte) string {
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:])
+}
 
 func WriteAtomic(path string, data []byte) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {

@@ -344,7 +344,7 @@
   "aiLocalSuffix": "{name} (Local)",
   "aiOpenAINamed": "OpenAI ({model})",
   "aiErrConfigureOpenAI": "Set API URL and model name",
-  "aiErrURLScheme": "API URL must start with http:// or https://",
+  "aiErrURLScheme": "Use HTTPS for the API URL. HTTP is allowed for local and private network addresses.",
   "aiErrNotEnabled": "AI polish is disabled",
   "aiErrLocalNotDownloaded": "Local model is not downloaded",
   "aiErrUnknownModel": "Unknown local model: {name}",

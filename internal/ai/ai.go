@@ -153,12 +153,13 @@ func (e *engine) Status() app.AIStatus {
 		}
 		rawURL := strings.TrimSpace(s.OpenAIURL)
 		rawModel := strings.TrimSpace(s.OpenAIModel)
+		parsedURL, urlErr := url.Parse(rawURL)
 		ready := rawURL != "" && rawModel != ""
 		errMsg := ""
 		switch {
 		case !ready:
 			errMsg = locales.AiErrConfigureOpenAI()
-		case !isValidHTTPURL(rawURL):
+		case urlErr != nil || !openAIURLAllowed(parsedURL):
 			ready = false
 			errMsg = locales.AiErrURLScheme()
 		}
@@ -225,13 +226,4 @@ func newHTTPClient(_ model.Settings, timeout time.Duration) *http.Client {
 		Transport: netproxy.Transport().Clone(),
 		Timeout:   timeout,
 	}
-}
-
-func isValidHTTPURL(raw string) bool {
-	u, err := url.Parse(raw)
-	if err != nil {
-		return false
-	}
-	scheme := strings.ToLower(u.Scheme)
-	return (scheme == "http" || scheme == "https") && u.Host != ""
 }

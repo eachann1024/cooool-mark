@@ -29,24 +29,6 @@ if command -v go >/dev/null 2>&1; then
   fi
 fi
 
-# Resolve 2-part version (e.g. 1.27) to latest patch release from go.dev.
-if [[ "$ver" =~ ^[0-9]+\.[0-9]+$ ]]; then
-  resolved="$(curl -fsSL --retry 3 'https://go.dev/dl/?mode=json' | python3 -c '
-import json, sys
-prefix = "go" + sys.argv[1] + "."
-for item in json.load(sys.stdin):
-    v = item.get("version", "")
-    if v.startswith(prefix):
-        print(v[2:])
-        break
-' "$ver")"
-  if [ -z "$resolved" ]; then
-    echo "Failed to resolve latest Go ${ver}.x release" >&2
-    exit 1
-  fi
-  ver="$resolved"
-fi
-
 case "$(uname -s)" in
   Linux) os="linux" ;;
   Darwin) os="darwin" ;;
@@ -60,12 +42,54 @@ case "$(uname -m)" in
 esac
 
 dest="${RUNNER_TEMP:-/tmp}/go-toolchain-${ver}"
-if [ ! -x "$dest/go/bin/go" ]; then
-  rm -rf "$dest"
-  mkdir -p "$dest"
-  url="https://dl.google.com/go/go${ver}.${os}-${arch}.tar.gz"
-  echo "Streaming ${url} -> ${dest}"
-  curl -fsSL --retry 3 --retry-delay 1 "$url" | tar -xz -C "$dest"
+if [[ "$ver" =~ ^[0-9]+\.[0-9]+$ ]] || [ ! -x "$dest/go/bin/go" ]; then
+  # Resolve a minor version to its latest patch and look up the official archive digest.
+  archive_info="$(curl -fsSL --retry 3 --proto '=https' --proto-redir '=https' 'https://go.dev/dl/?mode=json&include=all' | python3 -c '
+import json, re, sys
+
+version, os_name, arch = sys.argv[1:]
+requested = "go" + version
+minor = re.fullmatch(r"[0-9]+\.[0-9]+", version)
+for release in json.load(sys.stdin):
+    tag = release["version"]
+    if tag != requested and not (minor and tag.startswith(requested + ".")):
+        continue
+    filename = f"{tag}.{os_name}-{arch}.tar.gz"
+    for artifact in release["files"]:
+        if artifact["filename"] != filename or artifact["kind"] != "archive":
+            continue
+        sha256 = artifact.get("sha256", "")
+        if not re.fullmatch(r"[0-9a-f]{64}", sha256):
+            sys.exit(f"Missing or invalid official SHA-256 for {filename}")
+        print(tag[2:], filename, sha256)
+        sys.exit(0)
+    break
+sys.exit(f"Official Go archive not found for {version} ({os_name}-{arch})")
+' "$ver" "$os" "$arch")"
+  read -r ver filename sha256 <<< "$archive_info"
+  dest="${RUNNER_TEMP:-/tmp}/go-toolchain-${ver}"
+
+  if [ ! -x "$dest/go/bin/go" ]; then
+    workdir="$(mktemp -d "${RUNNER_TEMP:-/tmp}/go-download.XXXXXX")"
+    trap 'rm -rf "$workdir"' EXIT
+    url="https://dl.google.com/go/${filename}"
+    echo "Downloading ${url}"
+    curl -fsSL --retry 3 --retry-delay 1 --proto '=https' --proto-redir '=https' -o "$workdir/$filename" "$url"
+    python3 - "$workdir/$filename" "$sha256" <<'PY'
+import hashlib, sys
+
+digest = hashlib.sha256()
+with open(sys.argv[1], "rb") as archive:
+    for chunk in iter(lambda: archive.read(1024 * 1024), b""):
+        digest.update(chunk)
+if digest.hexdigest() != sys.argv[2]:
+    sys.exit("Go archive SHA-256 does not match the official value")
+PY
+    tar -xzf "$workdir/$filename" -C "$workdir"
+    rm -rf "$dest"
+    mkdir -p "$dest"
+    mv "$workdir/go" "$dest/go"
+  fi
 fi
 
 if [ -n "${GITHUB_PATH:-}" ]; then
