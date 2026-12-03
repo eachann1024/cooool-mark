@@ -11,9 +11,9 @@ import (
 //go:embed fonts/*.ttf
 var embeddedFonts embed.FS
 
-// RegisterFonts registers the bundled Google Sans Flex static weight instances
-// with the UI text engine so Latin copy renders consistently without requiring
-// the user to install the font.
+// RegisterFonts registers the bundled Inter static weight instances with the UI
+// text engine so Latin copy renders consistently without requiring the user to
+// install the font.
 func RegisterFonts() {
 	entries, err := fs.ReadDir(embeddedFonts, "fonts")
 	if err != nil {
@@ -30,7 +30,7 @@ func RegisterFonts() {
 			log.Printf("theme: read embedded font %s: %v", name, err)
 			continue
 		}
-		if err := ui.RegisterFont(data, "Google Sans Flex"); err != nil {
+		if err := ui.RegisterFont(data, "Inter"); err != nil {
 			log.Printf("theme: register font %s: %v", name, err)
 		}
 	}

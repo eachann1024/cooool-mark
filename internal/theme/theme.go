@@ -79,16 +79,16 @@ var Serif, Sans = fonts()
 // the default UI stack.
 var LatinSerif, LatinSans = latinFonts()
 
-// DefaultUIFontStack returns the platform UI font stack with Google Sans Flex
+// DefaultUIFontStack returns the platform UI font stack with Inter
 // for Latin copy, native CJK fallbacks, and JetBrains Mono for symbols.
 func DefaultUIFontStack() string {
 	switch runtime.GOOS {
 	case "darwin":
-		return "Google Sans Flex, system-ui, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans SC, JetBrains Mono"
+		return "Inter, system-ui, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans SC, JetBrains Mono"
 	case "windows":
-		return "Google Sans Flex, Segoe UI, Microsoft YaHei, Noto Sans SC, JetBrains Mono, sans-serif"
+		return "Inter, Segoe UI, Microsoft YaHei, Noto Sans SC, JetBrains Mono, sans-serif"
 	default:
-		return "Google Sans Flex, Cantarell, Ubuntu, DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, JetBrains Mono, sans-serif"
+		return "Inter, Cantarell, Ubuntu, DejaVu Sans, Noto Sans CJK SC, Noto Sans SC, JetBrains Mono, sans-serif"
 	}
 }
 
@@ -102,16 +102,16 @@ func fonts() (string, string) {
 	uiFont := DefaultUIFontStack()
 	switch runtime.GOOS {
 	case "darwin":
-		return "Google Sans Flex, " + tsangerJinKai + ", Songti SC", uiFont
+		return "Inter, " + tsangerJinKai + ", Songti SC", uiFont
 	case "windows":
-		return "Google Sans Flex, " + tsangerJinKai + ", SimSun", uiFont
+		return "Inter, " + tsangerJinKai + ", SimSun", uiFont
 	}
-	return "Google Sans Flex, " + tsangerJinKai + ", Noto Serif CJK SC", uiFont
+	return "Inter, " + tsangerJinKai + ", Noto Serif CJK SC", uiFont
 }
 
 func latinFonts() (string, string) {
 	uiFont := DefaultUIFontStack()
-	return "Google Sans Flex, " + tsangerJinKai, uiFont
+	return "Inter, " + tsangerJinKai, uiFont
 }
 
 // TitleFont returns the display font for titles matching the active locale.
