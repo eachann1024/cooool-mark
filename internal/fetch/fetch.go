@@ -77,8 +77,10 @@ func (f *fetcher) Fetch(ctx context.Context, rawURL string) (app.PageMeta, error
 		!parsed.challenge &&
 		!parsed.nonHTML &&
 		(f.a == nil || f.a.UseWebView())
+	fetchErr := httpErr
 	if meta.Title == "" && canUseWebView {
 		if wm, werr := fetchWithWebView(ctx, meta.URL); werr == nil {
+			fetchErr = nil
 			if wm.FinalURL != "" {
 				meta.URL = wm.FinalURL
 			}
@@ -97,51 +99,91 @@ func (f *fetcher) Fetch(ctx context.Context, rawURL string) (app.PageMeta, error
 			if len(wm.Icons) > 0 {
 				icons = append(icons, wm.Icons...)
 			}
-		} else if httpErr != nil {
-			return meta, httpErr
-		} else {
-			return meta, werr
+		} else if httpErr == nil {
+			fetchErr = werr
 		}
-	} else if httpErr != nil && meta.Title == "" {
-		return meta, httpErr
+	}
+
+	// If the server was unreachable (network/redirect error) and we got nothing,
+	// fail fast instead of issuing fallback icon probes.
+	if fetchErr != nil && meta.Title == "" && !parsed.reachable {
+		return meta, fetchErr
+	}
+
+	seen := map[string]bool{}
+	tryIcons := func(cands []iconCandidate, maxPrio int) bool {
+		sortIconCandidates(cands)
+		for _, cand := range cands {
+			if maxPrio > 0 && cand.priority > maxPrio {
+				break
+			}
+			if seen[cand.url] {
+				continue
+			}
+			seen[cand.url] = true
+			if data, ext, ok := downloadIcon(ctx, client, cand.url); ok {
+				meta.Icon, meta.IconExt = data, ext
+				return true
+			}
+		}
+		return false
+	}
+
+	// Try top-priority icons (apple-touch-icon, SVG) first; if none work,
+	// expand declared manifest icons, then remaining HTML icons, and finally
+	// probe well-known root manifest and icon paths (e.g. when the page itself
+	// returns 401/403 or redirects to login while assets remain public).
+	foundIcon := tryIcons(icons, prioSVG)
+
+	seenManifest := map[string]bool{}
+	if !foundIcon {
+		for _, murl := range manifestURLs {
+			if seenManifest[murl] {
+				continue
+			}
+			seenManifest[murl] = true
+			mIcons, mName := fetchManifest(ctx, client, murl)
+			if meta.Title == "" && mName != "" {
+				meta.Title = mName
+			}
+			icons = append(icons, mIcons...)
+		}
+		foundIcon = tryIcons(icons, 0)
+	}
+
+	if !foundIcon && ctx.Err() == nil {
+		if u, err := url.Parse(meta.URL); err == nil && u.Scheme != "" && u.Host != "" {
+			origin := u.Scheme + "://" + u.Host
+			for _, mpath := range []string{"/manifest.json", "/site.webmanifest"} {
+				murl := origin + mpath
+				if seenManifest[murl] {
+					continue
+				}
+				seenManifest[murl] = true
+				mIcons, mName := fetchManifest(ctx, client, murl)
+				if meta.Title == "" && mName != "" {
+					meta.Title = mName
+				}
+				if len(mIcons) > 0 && tryIcons(mIcons, 0) {
+					foundIcon = true
+					break
+				}
+			}
+			if !foundIcon {
+				fallbacks := []iconCandidate{
+					{url: origin + "/apple-touch-icon.png", priority: prioFallbackFavicon},
+					{url: origin + "/favicon.svg", priority: prioFallbackFavicon},
+					{url: origin + "/favicon.png", priority: prioFallbackFavicon},
+					{url: origin + "/favicon.ico", priority: prioFallbackFavicon},
+				}
+				foundIcon = tryIcons(fallbacks, 0)
+			}
+		}
 	}
 
 	meta.Title = cleanTitle(meta.Title, meta.SiteName, meta.URL)
-
-	// Try top-priority icons (apple-touch-icon, SVG) first; if none work,
-	// expand manifest icons and finally fall back to /favicon.ico.
-	sortIconCandidates(icons)
-	for _, cand := range icons {
-		if cand.priority > prioSVG {
-			break
-		}
-		if data, ext, ok := downloadIcon(ctx, client, cand.url); ok {
-			meta.Icon, meta.IconExt = data, ext
-			return meta, nil
-		}
-	}
-
-	for _, murl := range manifestURLs {
-		icons = append(icons, fetchManifestIcons(ctx, client, murl)...)
-	}
-	if u, err := url.Parse(meta.URL); err == nil && u.Scheme != "" && u.Host != "" {
-		icons = append(icons, iconCandidate{
-			url:      u.Scheme + "://" + u.Host + "/favicon.ico",
-			priority: prioFallbackFavicon,
-		})
-	}
-	sortIconCandidates(icons)
-
-	seen := map[string]bool{}
-	for _, cand := range icons {
-		if seen[cand.url] {
-			continue
-		}
-		seen[cand.url] = true
-		if data, ext, ok := downloadIcon(ctx, client, cand.url); ok {
-			meta.Icon, meta.IconExt = data, ext
-			break
-		}
+	if fetchErr != nil && meta.Title == "" && len(meta.Icon) == 0 {
+		return meta, fetchErr
 	}
 	return meta, nil
 }
@@ -199,6 +241,7 @@ type parsedHTML struct {
 	manifests   []string
 	nonHTML     bool
 	challenge   bool
+	reachable   bool
 }
 
 func (f *fetcher) fetchHTML(ctx context.Context, client *http.Client, targetURL string) (string, parsedHTML, error) {
@@ -226,7 +269,7 @@ func (f *fetcher) fetchHTML(ctx context.Context, client *http.Client, targetURL 
 	}
 
 	if isLoginRedirect(targetURL, finalURL) {
-		return targetURL, parsedHTML{}, errLoginRequired
+		return targetURL, parsedHTML{reachable: true}, errLoginRequired
 	}
 
 	disp := strings.ToLower(resp.Header.Get("Content-Disposition"))
@@ -237,10 +280,10 @@ func (f *fetcher) fetchHTML(ctx context.Context, client *http.Client, targetURL 
 	isCFChallenge := strings.EqualFold(strings.TrimSpace(resp.Header.Get("Cf-Mitigated")), "challenge")
 
 	if resp.StatusCode >= 400 {
-		return finalURL, parsedHTML{nonHTML: nonHTML, challenge: isCFChallenge}, fmt.Errorf("http %d", resp.StatusCode)
+		return finalURL, parsedHTML{nonHTML: nonHTML, challenge: isCFChallenge, reachable: true}, fmt.Errorf("http %d", resp.StatusCode)
 	}
 	if nonHTML {
-		return finalURL, parsedHTML{nonHTML: true}, nil
+		return finalURL, parsedHTML{nonHTML: true, reachable: true}, nil
 	}
 	limited := io.LimitReader(resp.Body, maxHTMLBytes)
 	reader, err := charset.NewReader(limited, ct)
@@ -249,13 +292,14 @@ func (f *fetcher) fetchHTML(ctx context.Context, client *http.Client, targetURL 
 	}
 	doc, err := html.Parse(reader)
 	if err != nil {
-		return finalURL, parsedHTML{}, err
+		return finalURL, parsedHTML{reachable: true}, err
 	}
 
 	baseURL, _ := url.Parse(finalURL)
 	parsed := extractHTMLMeta(doc, baseURL)
+	parsed.reachable = true
 	if isCFChallenge || isInterstitialTitle(parsed.title) {
-		return finalURL, parsedHTML{challenge: true}, errBlockedPage
+		return finalURL, parsedHTML{challenge: true, reachable: true}, errBlockedPage
 	}
 	return finalURL, parsed, nil
 }
@@ -426,33 +470,35 @@ func sortIconCandidates(cands []iconCandidate) {
 	})
 }
 
-func fetchManifestIcons(ctx context.Context, client *http.Client, manifestURL string) []iconCandidate {
+func fetchManifest(ctx context.Context, client *http.Client, manifestURL string) ([]iconCandidate, string) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, manifestURL, nil)
 	if err != nil {
-		return nil
+		return nil, ""
 	}
 	req.Header.Set("User-Agent", defaultUserAgent)
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil
+		return nil, ""
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode >= 400 {
-		return nil
+		return nil, ""
 	}
 	data, err := io.ReadAll(io.LimitReader(resp.Body, maxManifestBytes))
 	if err != nil {
-		return nil
+		return nil, ""
 	}
 	var manifest struct {
-		Icons []struct {
+		Name      string `json:"name"`
+		ShortName string `json:"short_name"`
+		Icons     []struct {
 			Src   string `json:"src"`
 			Sizes string `json:"sizes"`
 			Type  string `json:"type"`
 		} `json:"icons"`
 	}
 	if err := json.Unmarshal(data, &manifest); err != nil {
-		return nil
+		return nil, ""
 	}
 	base, _ := url.Parse(manifestURL)
 	var out []iconCandidate
@@ -471,7 +517,7 @@ func fetchManifestIcons(ctx context.Context, client *http.Client, manifestURL st
 			size:     parseIconSize(ic.Sizes),
 		})
 	}
-	return out
+	return out, firstNonEmpty(collapseSpaces(manifest.Name), collapseSpaces(manifest.ShortName))
 }
 
 func downloadIcon(ctx context.Context, client *http.Client, iconURL string) ([]byte, string, bool) {
