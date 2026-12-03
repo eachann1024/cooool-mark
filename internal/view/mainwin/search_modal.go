@@ -121,13 +121,18 @@ func (s *mainState) buildSearchInline(c *ui.Context, p *theme.Palette) {
 	var searchIn ui.Element
 	ui.Row(c.Key("si-hdr")).Height(h).Shrink(0).AlignItems(ui.Center).Gap(8).
 		Padding(0, padR, 0, padL).DragWindow().Children(func() {
+		fieldPadL := float32(10)
+		if lockedEngine != nil {
+			fieldPadL = 4
+		}
 		field := ui.Row(c.Key("si-field")).Grow(1).MinWidth(0).Height(30).Radius(8).
-			Padding(0, 6, 0, 10).Gap(8).AlignItems(ui.Center).
+			Padding(0, 6, 0, fieldPadL).Gap(8).AlignItems(ui.Center).
 			Background(p.Surface).Border(1.5, p.Accent)
 		field.Children(func() {
-			ui.Icon(c, theme.IconSearch).FontSize(14).TextColor(p.Accent).Shrink(0)
 			if lockedEngine != nil {
 				s.buildLockedEnginePill(c, p, lockedEngine)
+			} else {
+				ui.Icon(c, theme.IconSearch).FontSize(14).TextColor(p.Accent).Shrink(0)
 			}
 			searchIn = ui.TextInputBase(c.Key("sm-q"), &s.query).Bind(&s.searchHandle).
 				Placeholder(placeholder).Label(locales.MainSearchPlaceholder()).
