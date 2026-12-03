@@ -211,14 +211,28 @@ func New() (*App, error) {
 	a.View = a.Settings.DefaultView
 	a.restorePlace()
 	a.Updater = update.NewService(update.Config{
-		DataDir:           userData,
-		Version:           Version(),
-		InitialSourceMode: update.SourceMode(a.Settings.UpdateSource),
-		IsChinese:         locales.IsChinese,
+		DataDir:               userData,
+		Version:               Version(),
+		InitialSourceMode:     update.SourceMode(a.Settings.UpdateSource),
+		InitialReleaseChannel: update.ReleaseChannel(a.Settings.UpdateChannel),
+		AutoDownload:          !a.Settings.UpdateAutoDownloadOff,
+		IsChinese:             locales.IsChinese,
 		OnSourceModeChanged: func(mode update.SourceMode) {
 			a.Post(func() {
 				a.Settings.UpdateSource = string(mode)
 				_ = a.patchSavedSettings(func(s *model.Settings) { s.UpdateSource = string(mode) })
+			})
+		},
+		OnReleaseChannelChange: func(ch update.ReleaseChannel) {
+			a.Post(func() {
+				a.Settings.UpdateChannel = string(ch)
+				_ = a.patchSavedSettings(func(s *model.Settings) { s.UpdateChannel = string(ch) })
+			})
+		},
+		OnAutoDownloadChange: func(enabled bool) {
+			a.Post(func() {
+				a.Settings.UpdateAutoDownloadOff = !enabled
+				_ = a.patchSavedSettings(func(s *model.Settings) { s.UpdateAutoDownloadOff = !enabled })
 			})
 		},
 		FlushBeforeUpdate: a.flushBeforeUpdate,

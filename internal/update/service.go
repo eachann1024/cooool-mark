@@ -28,21 +28,25 @@ const (
 const mockUpdateEnv = "COOOOL_MOCK_UPDATE"
 
 type Snapshot struct {
-	Status          Status
-	CurrentVersion  string
-	LatestVersion   string
-	ReleaseURL      string
-	SourceMode      SourceMode
-	ActiveChannel   string
-	SpeedMBps       float64
-	DownloadedBytes int64
-	TotalBytes      int64
-	Percent         int
-	Preparing       bool
-	InPlace         bool
-	PackageManaged  bool
-	ErrorMessage    string
-	Notes           AggregatedNotes
+	Status           Status
+	CurrentVersion   string
+	LatestVersion    string
+	ReleaseURL       string
+	SourceMode       SourceMode
+	ReleaseChannel   ReleaseChannel
+	InstalledChannel ReleaseChannel
+	WaitingForStable bool
+	AutoDownload     bool
+	ActiveChannel    string
+	SpeedMBps        float64
+	DownloadedBytes  int64
+	TotalBytes       int64
+	Percent          int
+	Preparing        bool
+	InPlace          bool
+	PackageManaged   bool
+	ErrorMessage     string
+	Notes            AggregatedNotes
 }
 
 func (s Snapshot) HasActionableUpdate() bool {
@@ -55,45 +59,52 @@ func (s Snapshot) HasActionableUpdate() bool {
 }
 
 type Config struct {
-	DataDir             string
-	Version             string
-	InitialSourceMode   SourceMode
-	IsChinese           func() bool
-	OnSourceModeChanged func(SourceMode)
-	FlushBeforeUpdate   func() error
-	QuitApp             func(startInstaller func() error) error
-	OnChange            func()
-	OnCheckResult       func(manual bool, snap Snapshot, err error)
+	DataDir                string
+	Version                string
+	InitialSourceMode      SourceMode
+	InitialReleaseChannel  ReleaseChannel
+	AutoDownload           bool
+	IsChinese              func() bool
+	OnSourceModeChanged    func(SourceMode)
+	OnReleaseChannelChange func(ReleaseChannel)
+	OnAutoDownloadChange   func(bool)
+	FlushBeforeUpdate      func() error
+	QuitApp                func(startInstaller func() error) error
+	OnChange               func()
+	OnCheckResult          func(manual bool, snap Snapshot, err error)
 }
 
 type Service struct {
 	cfg Config
 
-	mu              sync.Mutex
-	status          Status
-	sourceMode      SourceMode
-	activeChannel   string
-	speedMBps       float64
-	notes           AggregatedNotes
-	latestEntry     *ReleaseEntry
-	targetAsset     *ReleaseAsset
-	readyRecord     *VerifiedRecord
-	inPlace         bool
-	pkgManaged      bool
-	downloadedBytes int64
-	totalBytes      int64
-	percent         int
-	preparing       bool
-	errorMsg        string
-	checkGen        uint64
-	checkRunning    bool
-	downloadGen     uint64
-	downloadRunning bool
-	downloadCancel  context.CancelFunc
-	installRunning  bool
-	autoStarted     bool
-	quitStage       *QuitStage
-	quitPreparing   bool
+	mu               sync.Mutex
+	status           Status
+	sourceMode       SourceMode
+	releaseChannel   ReleaseChannel
+	waitingForStable bool
+	autoDownload     bool
+	activeChannel    string
+	speedMBps        float64
+	notes            AggregatedNotes
+	latestEntry      *ReleaseEntry
+	targetAsset      *ReleaseAsset
+	readyRecord      *VerifiedRecord
+	inPlace          bool
+	pkgManaged       bool
+	downloadedBytes  int64
+	totalBytes       int64
+	percent          int
+	preparing        bool
+	errorMsg         string
+	checkGen         uint64
+	checkRunning     bool
+	downloadGen      uint64
+	downloadRunning  bool
+	downloadCancel   context.CancelFunc
+	installRunning   bool
+	autoStarted      bool
+	quitStage        *QuitStage
+	quitPreparing    bool
 }
 
 func NewService(cfg Config) *Service {
@@ -103,10 +114,12 @@ func NewService(cfg Config) *Service {
 	}
 	cur := CurrentVersion()
 	s := &Service{
-		cfg:        cfg,
-		status:     StatusIdle,
-		sourceMode: NormalizeSourceMode(string(cfg.InitialSourceMode)),
-		notes:      AggregatedNotes{FromVersion: cur, ToVersion: cur},
+		cfg:            cfg,
+		status:         StatusIdle,
+		sourceMode:     NormalizeSourceMode(string(cfg.InitialSourceMode)),
+		releaseChannel: NormalizeReleaseChannel(string(cfg.InitialReleaseChannel)),
+		autoDownload:   cfg.AutoDownload,
+		notes:          AggregatedNotes{FromVersion: cur, ToVersion: cur},
 	}
 	if os.Getenv(mockUpdateEnv) == "1" {
 		s.installMockUpdate()
@@ -204,22 +217,86 @@ func (s *Service) snapshotLocked() Snapshot {
 		}
 	}
 	return Snapshot{
-		Status:          s.status,
-		CurrentVersion:  cur,
-		LatestVersion:   latest,
-		ReleaseURL:      relURL,
-		SourceMode:      s.sourceMode,
-		ActiveChannel:   s.activeChannel,
-		SpeedMBps:       s.speedMBps,
-		DownloadedBytes: s.downloadedBytes,
-		TotalBytes:      s.totalBytes,
-		Percent:         s.percent,
-		Preparing:       s.preparing,
-		InPlace:         s.inPlace,
-		PackageManaged:  s.pkgManaged,
-		ErrorMessage:    s.errorMsg,
-		Notes:           s.notes,
+		Status:           s.status,
+		CurrentVersion:   cur,
+		LatestVersion:    latest,
+		ReleaseURL:       relURL,
+		SourceMode:       s.sourceMode,
+		ReleaseChannel:   s.releaseChannel,
+		InstalledChannel: InstalledReleaseChannel(),
+		WaitingForStable: s.waitingForStable,
+		AutoDownload:     s.autoDownload,
+		ActiveChannel:    s.activeChannel,
+		SpeedMBps:        s.speedMBps,
+		DownloadedBytes:  s.downloadedBytes,
+		TotalBytes:       s.totalBytes,
+		Percent:          s.percent,
+		Preparing:        s.preparing,
+		InPlace:          s.inPlace,
+		PackageManaged:   s.pkgManaged,
+		ErrorMessage:     s.errorMsg,
+		Notes:            s.notes,
 	}
+}
+
+func (s *Service) SetReleaseChannel(ch ReleaseChannel) {
+	norm := NormalizeReleaseChannel(string(ch))
+	s.mu.Lock()
+	if s.releaseChannel == norm {
+		s.mu.Unlock()
+		return
+	}
+	s.releaseChannel = norm
+	s.waitingForStable = false
+	cancel := s.downloadCancel
+	s.downloadCancel = nil
+	if s.downloadRunning {
+		s.downloadGen++
+		s.downloadRunning = false
+	}
+	staleStage := s.quitStage
+	s.quitStage = nil
+	s.readyRecord = nil
+	s.latestEntry = nil
+	s.targetAsset = nil
+	s.preparing = false
+	s.speedMBps = 0
+	s.percent = 0
+	s.downloadedBytes = 0
+	s.totalBytes = 0
+	s.errorMsg = ""
+	if !s.installRunning {
+		s.status = StatusIdle
+	}
+	dataDir := s.cfg.DataDir
+	s.mu.Unlock()
+
+	if cancel != nil {
+		cancel()
+	}
+	DiscardQuitStage(staleStage)
+	ClearReady(dataDir)
+	logInfo("config.release_channel_changed", "channel", norm)
+	if s.cfg.OnReleaseChannelChange != nil {
+		s.cfg.OnReleaseChannelChange(norm)
+	}
+	s.notify()
+	s.CheckAsync(false)
+}
+
+func (s *Service) SetAutoDownload(enabled bool) {
+	s.mu.Lock()
+	if s.autoDownload == enabled {
+		s.mu.Unlock()
+		return
+	}
+	s.autoDownload = enabled
+	s.mu.Unlock()
+	logInfo("config.auto_download_changed", "enabled", enabled)
+	if s.cfg.OnAutoDownloadChange != nil {
+		s.cfg.OnAutoDownloadChange(enabled)
+	}
+	s.notify()
 }
 
 func (s *Service) SetSourceMode(mode SourceMode) {
@@ -309,7 +386,7 @@ func (s *Service) StartAutomatic() {
 func (s *Service) runScheduledCycle() {
 	s.checkAsync(false, func() {
 		s.mu.Lock()
-		autoDownload := s.status == StatusAvailable && s.inPlace && s.targetAsset != nil && !s.downloadRunning
+		autoDownload := s.autoDownload && s.status == StatusAvailable && s.inPlace && s.targetAsset != nil && !s.downloadRunning
 		s.mu.Unlock()
 		if autoDownload {
 			s.StartDownload()
@@ -345,6 +422,7 @@ func (s *Service) checkAsync(manual bool, onDone func()) {
 	}
 	s.checkGen++
 	gen := s.checkGen
+	releaseCh := s.releaseChannel
 	s.checkRunning = true
 	wasReady := s.status == StatusReady && s.readyRecord != nil
 	if !wasReady {
@@ -363,7 +441,7 @@ func (s *Service) checkAsync(manual bool, onDone func()) {
 
 		ctx, cancel := context.WithTimeout(context.Background(), 18*time.Second)
 		defer cancel()
-		entries, channel, latencyMs, err := FetchReleases(ctx)
+		entries, channel, latencyMs, err := FetchReleases(ctx, releaseCh)
 
 		s.mu.Lock()
 		if gen != s.checkGen {
@@ -390,8 +468,9 @@ func (s *Service) checkAsync(manual bool, onDone func()) {
 		cur := CurrentVersion()
 		s.activeChannel = channel
 		s.notes = AggregateReleases(entries, cur)
+		s.waitingForStable = releaseCh == ReleaseStable && len(entries) > 0 && CompareVersion(cur, entries[0].Version) > 0
 		s.errorMsg = ""
-		logInfo("check.summary", "manual", manual, "current", cur, "latest", s.notes.ToVersion, "has_newer", s.notes.HasNewer, "channel", channel, "latency_ms", latencyMs)
+		logInfo("check.summary", "manual", manual, "release_channel", releaseCh, "current", cur, "latest", s.notes.ToVersion, "has_newer", s.notes.HasNewer, "waiting_for_stable", s.waitingForStable, "channel", channel, "latency_ms", latencyMs)
 
 		if !s.notes.HasNewer || len(s.notes.Versions) == 0 {
 			if s.readyRecord != nil && CompareVersion(s.readyRecord.Version, cur) > 0 {

@@ -70,6 +70,8 @@ type ReleaseEntry struct {
 	Tag         string         `json:"tag"`
 	PublishedAt string         `json:"published_at,omitempty"`
 	HTMLURL     string         `json:"html_url,omitempty"`
+	Prerelease  bool           `json:"prerelease,omitempty"`
+	Channel     string         `json:"channel,omitempty"`
 	Zh          LocalizedNotes `json:"zh"`
 	En          LocalizedNotes `json:"en"`
 	Assets      []ReleaseAsset `json:"assets,omitempty"`

@@ -2718,6 +2718,68 @@ func (msgs Messages) SettingsUpdateReady(version string) string {
 	return Catalog.Format(msgs.locale, "settingsUpdateReady", map[string]any{"version": version})
 }
 
+// SettingsUpdateChannel says "Update channel"
+// in the language the app shows.
+func SettingsUpdateChannel() string { return In(i18n.Locale()).SettingsUpdateChannel() }
+
+// SettingsUpdateChannel says "Update channel"
+// in the language of msgs.
+func (msgs Messages) SettingsUpdateChannel() string {
+	return Catalog.Format(msgs.locale, "settingsUpdateChannel", nil)
+}
+
+// SettingsUpdateChannelStable says "Stable"
+// in the language the app shows.
+func SettingsUpdateChannelStable() string { return In(i18n.Locale()).SettingsUpdateChannelStable() }
+
+// SettingsUpdateChannelStable says "Stable"
+// in the language of msgs.
+func (msgs Messages) SettingsUpdateChannelStable() string {
+	return Catalog.Format(msgs.locale, "settingsUpdateChannelStable", nil)
+}
+
+// SettingsUpdateChannelNightly says "Daily"
+// in the language the app shows.
+func SettingsUpdateChannelNightly() string { return In(i18n.Locale()).SettingsUpdateChannelNightly() }
+
+// SettingsUpdateChannelNightly says "Daily"
+// in the language of msgs.
+func (msgs Messages) SettingsUpdateChannelNightly() string {
+	return Catalog.Format(msgs.locale, "settingsUpdateChannelNightly", nil)
+}
+
+// SettingsUpdateChannelNightlyNote says "Daily builds include the latest changes and promote to stable after 3 days."
+// in the language the app shows.
+func SettingsUpdateChannelNightlyNote() string {
+	return In(i18n.Locale()).SettingsUpdateChannelNightlyNote()
+}
+
+// SettingsUpdateChannelNightlyNote says "Daily builds include the latest changes and promote to stable after 3 days."
+// in the language of msgs.
+func (msgs Messages) SettingsUpdateChannelNightlyNote() string {
+	return Catalog.Format(msgs.locale, "settingsUpdateChannelNightlyNote", nil)
+}
+
+// SettingsUpdateWaitingStable says "Your current version is ahead of stable; updates will resume once stable catches up."
+// in the language the app shows.
+func SettingsUpdateWaitingStable() string { return In(i18n.Locale()).SettingsUpdateWaitingStable() }
+
+// SettingsUpdateWaitingStable says "Your current version is ahead of stable; updates will resume once stable catches up."
+// in the language of msgs.
+func (msgs Messages) SettingsUpdateWaitingStable() string {
+	return Catalog.Format(msgs.locale, "settingsUpdateWaitingStable", nil)
+}
+
+// SettingsUpdateAutoDownload says "Auto-download updates"
+// in the language the app shows.
+func SettingsUpdateAutoDownload() string { return In(i18n.Locale()).SettingsUpdateAutoDownload() }
+
+// SettingsUpdateAutoDownload says "Auto-download updates"
+// in the language of msgs.
+func (msgs Messages) SettingsUpdateAutoDownload() string {
+	return Catalog.Format(msgs.locale, "settingsUpdateAutoDownload", nil)
+}
+
 // SettingsUpdateSource says "Download source"
 // in the language the app shows.
 func SettingsUpdateSource() string { return In(i18n.Locale()).SettingsUpdateSource() }

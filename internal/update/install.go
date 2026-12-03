@@ -505,6 +505,20 @@ func AcknowledgeStartupAndClean(dataDir, runningVersion string) {
 }
 
 // RestoreReady revalidates a persisted ready.json after a restart without downloading again.
+// ClearReady removes the cached ready-to-install record and staged installer file.
+func ClearReady(dataDir string) {
+	if dataDir == "" {
+		return
+	}
+	if data, err := os.ReadFile(readyRecordPath(dataDir)); err == nil {
+		var rec VerifiedRecord
+		if json.Unmarshal(data, &rec) == nil && rec.ArchivePath != "" {
+			_ = os.Remove(rec.ArchivePath)
+		}
+	}
+	_ = os.Remove(readyRecordPath(dataDir))
+}
+
 func RestoreReady(dataDir, runningVersion string) (*VerifiedRecord, bool) {
 	raw, err := os.ReadFile(readyRecordPath(dataDir))
 	if err != nil {
@@ -613,7 +627,7 @@ func validateReadyFromOfficialSource(dataDir, runningVersion string, rec *Verifi
 
 	ctx, cancel := context.WithTimeout(context.Background(), 18*time.Second)
 	defer cancel()
-	releases, _, _, fetchErr := FetchReleases(ctx)
+	releases, _, _, fetchErr := FetchReleases(ctx, ReleaseNightly)
 	checkedPlatformAsset := false
 	if fetchErr == nil {
 		for _, release := range releases {
@@ -631,7 +645,7 @@ func validateReadyFromOfficialSource(dataDir, runningVersion string, rec *Verifi
 		var transientErr error
 		for _, tag := range []string{rec.Tag, "v" + rec.Version} {
 			tagCtx, tagCancel := context.WithTimeout(context.Background(), 15*time.Second)
-			release, tagErr := FetchReleaseByTag(tagCtx, tag)
+			release, tagErr := FetchReleaseByTag(tagCtx, tag, true)
 			tagCancel()
 			if tagErr != nil {
 				if !errors.Is(tagErr, errReleaseNotFound) {

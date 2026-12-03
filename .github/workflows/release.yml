@@ -9,6 +9,13 @@ on:
     - cron: '0 0 * * *'
   workflow_dispatch:
     inputs:
+      channel:
+        description: Release channel (nightly = daily prerelease, stable = immediate stable release)
+        type: choice
+        options:
+          - nightly
+          - stable
+        default: nightly
       publish:
         description: Publish GitHub Release after building installers
         type: boolean
@@ -43,6 +50,7 @@ jobs:
     outputs:
       should_build: ${{ steps.check.outputs.should_build || 'no' }}
       publish: ${{ steps.check.outputs.publish || 'no' }}
+      channel: ${{ steps.check.outputs.channel || 'nightly' }}
       version: ${{ steps.check.outputs.version }}
       release_tag: ${{ steps.check.outputs.release_tag }}
       auto_bump: ${{ steps.check.outputs.auto_bump || 'false' }}
@@ -60,6 +68,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_CHANNEL: ${{ github.event_name == 'workflow_dispatch' && inputs.channel || 'nightly' }}
           PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish == true }}
           FORCE: ${{ inputs.force == true }}
         run: node scripts/release/select-release.mjs
@@ -107,6 +116,7 @@ jobs:
         env:
           COOOOL_ARCHES: arm64,x64
           COOOOL_RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+          RELEASE_CHANNEL: ${{ needs.prepare.outputs.channel }}
         run: node scripts/release/package-release.mjs
       - name: Resolve allowlisted macOS installers
         id: installer
@@ -192,6 +202,7 @@ jobs:
         env:
           COOOOL_ARCH: x64
           COOOOL_RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+          RELEASE_CHANNEL: ${{ needs.prepare.outputs.channel }}
         run: |
           node scripts/release/go-release.mjs linux amd64
           COOOOL_REUSE_BINARY=1 node scripts/release/package-linux.mjs &
@@ -265,6 +276,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_CHANNEL: ${{ needs.prepare.outputs.channel }}
         run: node scripts/release/publish-release.mjs
       - name: Prune and verify release assets
         if: needs.prepare.outputs.publish == 'yes'

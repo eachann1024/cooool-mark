@@ -49,8 +49,10 @@ export function canReuseReleaseBinary({ goos, goarch, version, outFile = release
 export function goRelease({ goos, goarch, outFile = releaseBinaryPath(goos, goarch) }) {
   mkdirSync(dirname(outFile), { recursive: true });
   const version = readPackageVersion(ROOT);
+  const channel = String(process.env.RELEASE_CHANNEL || "stable").trim().toLowerCase() === "nightly" ? "nightly" : "stable";
   const metaFlags = [
     `-X cooool-mark/internal/app.BuildVersion=${version}`,
+    `-X cooool-mark/internal/update.buildChannel=${channel}`,
     `-X 'github.com/egoist/mygo.packageName=Cooool Mark'`,
     `-X github.com/egoist/mygo.packageVersion=${version}`,
     `-X github.com/egoist/mygo.packageIdentifier=app.cooool.mark`,

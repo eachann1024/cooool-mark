@@ -408,7 +408,9 @@ type Settings struct {
 
 	AutoBackup bool `json:"autoBackup"`
 
-	UpdateSource string `json:"updateSource,omitempty"` // auto | mirror | github
+	UpdateSource          string `json:"updateSource,omitempty"`          // auto | mirror | github
+	UpdateChannel         string `json:"updateChannel,omitempty"`         // stable | nightly
+	UpdateAutoDownloadOff bool   `json:"updateAutoDownloadOff,omitempty"` // false (default) = auto-download on
 
 	Storage       string `json:"storage"` // local | icloud | folder
 	StorageFolder string `json:"storageFolder,omitempty"`

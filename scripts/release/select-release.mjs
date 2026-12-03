@@ -261,12 +261,16 @@ function forcedReleaseNotes() {
   ].join("\n");
 }
 
-function feedHasReleaseTag(tag) {
+export function normalizeReleaseChannel(raw) {
+  return String(raw || "").trim().toLowerCase() === "stable" ? "stable" : "nightly";
+}
+
+function feedHasReleaseTag(tag, feedRelPath = "updates/feed.json") {
   if (!tag) return true;
   let raw = null;
   for (const ref of ["origin/main", "HEAD"]) {
     try {
-      raw = execFileSync("git", ["show", `${ref}:updates/feed.json`], {
+      raw = execFileSync("git", ["show", `${ref}:${feedRelPath}`], {
         cwd: ROOT,
         encoding: "utf8",
         stdio: ["ignore", "pipe", "ignore"],
@@ -276,7 +280,7 @@ function feedHasReleaseTag(tag) {
   }
   if (raw === null) {
     try {
-      const data = JSON.parse(gh(["api", `repos/${REPO}/contents/updates/feed.json?ref=main`]));
+      const data = JSON.parse(gh(["api", `repos/${REPO}/contents/${feedRelPath}?ref=main`]));
       raw = Buffer.from(String(data.content).replaceAll("\n", ""), "base64").toString("utf8");
     } catch (err) {
       if (/\b404\b|Not Found/i.test(String(err?.stderr || err?.message || ""))) return false;
@@ -290,12 +294,13 @@ function feedHasReleaseTag(tag) {
   return assets.length > 0 && assets.every((a) => typeof a?.sha256 === "string" && /^[0-9a-f]{64}$/i.test(a.sha256));
 }
 
-function writeSkipPlan({ currentVersion, tag, headSha, extraOutputs = {} }) {
-  const plan = { shouldBuild: false, publish: false, version: currentVersion, tag, commit: headSha };
+function writeSkipPlan({ currentVersion, tag, headSha, channel, extraOutputs = {} }) {
+  const plan = { shouldBuild: false, publish: false, channel, version: currentVersion, tag, commit: headSha };
   writeFileSync(resolve(ROOT, "release-plan.json"), `${JSON.stringify(plan, null, 2)}\n`);
   writeOutputs({
     should_build: outputFlag(false),
     publish: outputFlag(false),
+    channel,
     version: currentVersion,
     release_tag: tag,
     ...extraOutputs,
@@ -307,6 +312,7 @@ async function main() {
     || execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
   const force = process.env.FORCE === "true";
   const publishInput = process.env.PUBLISH !== "false";
+  const channel = normalizeReleaseChannel(process.env.RELEASE_CHANNEL || "nightly");
   const onMain = !process.env.GITHUB_REF || process.env.GITHUB_REF === "refs/heads/main";
 
   const currentVersion = readPackageVersion(ROOT);
@@ -314,22 +320,29 @@ async function main() {
   const tagVersions = listGitTagVersions(ROOT);
   const version = nextReleaseVersion({ currentVersion, releases, tagVersions, headSha });
 
-  const stable = releases
-    .filter((r) => !r.draft && !r.prerelease && versionFromTag(r.tag_name))
+  const published = releases
+    .filter((r) => !r.draft && versionFromTag(r.tag_name))
     .sort((a, b) => compareVersions(versionFromTag(a.tag_name), versionFromTag(b.tag_name)));
-  const previous = stable.at(-1) || null;
-  const previousMissingFeed = Boolean(previous && !feedHasReleaseTag(previous.tag_name));
+  const previous = published.at(-1) || null;
+  const previousMissingFeed = Boolean(
+    previous && (
+      previous.prerelease
+        ? !feedHasReleaseTag(previous.tag_name, "updates/nightly-feed.json")
+        : (!feedHasReleaseTag(previous.tag_name, "updates/feed.json")
+          || !feedHasReleaseTag(previous.tag_name, "updates/nightly-feed.json"))
+    ),
+  );
   const previousSha = resolveTagCommit(previous);
   const canSyncPostPublish = Boolean(onMain && publishInput);
 
   if (previousSha && previousSha === headSha && !force) {
     if (previousMissingFeed && canSyncPostPublish) {
-      summary(`最新 Release ${previous.tag_name} 尚未回写 updates/feed.json，触发同步补偿。`);
-      writeSkipPlan({ currentVersion, tag: previous.tag_name, headSha, extraOutputs: { sync_only_tag: previous.tag_name } });
+      summary(`最新 Release ${previous.tag_name} 尚未回写更新清单，触发同步补偿。`);
+      writeSkipPlan({ currentVersion, tag: previous.tag_name, headSha, channel, extraOutputs: { sync_only_tag: previous.tag_name } });
       return;
     }
     summary(`当前 HEAD (${headSha.slice(0, 7)}) 与最新 Release ${previous.tag_name} 一致，跳过构建。`);
-    writeSkipPlan({ currentVersion, tag: previous.tag_name, headSha });
+    writeSkipPlan({ currentVersion, tag: previous.tag_name, headSha, channel });
     return;
   }
 
@@ -344,12 +357,12 @@ async function main() {
   const userCommits = commits.filter((c) => !isExcludedCommit(c));
   if (previous && userCommits.length === 0 && !force) {
     if (previousMissingFeed && canSyncPostPublish) {
-      summary(`无面向用户的新提交，但 ${previous.tag_name} 尚未写入 updates/feed.json，触发同步补偿。`);
-      writeSkipPlan({ currentVersion, tag: previous.tag_name, headSha, extraOutputs: { sync_only_tag: previous.tag_name } });
+      summary(`无面向用户的新提交，但 ${previous.tag_name} 尚未写入更新清单，触发同步补偿。`);
+      writeSkipPlan({ currentVersion, tag: previous.tag_name, headSha, channel, extraOutputs: { sync_only_tag: previous.tag_name } });
       return;
     }
     summary(`自 ${previous.tag_name} 以来没有面向用户的新提交（扫描 ${commits.length} 条），跳过自动发布。`);
-    writeSkipPlan({ currentVersion, tag: previous.tag_name, headSha });
+    writeSkipPlan({ currentVersion, tag: previous.tag_name, headSha, channel });
     return;
   }
 
@@ -359,7 +372,7 @@ async function main() {
       notes = { markdown: forcedReleaseNotes(), source: "forced" };
     } else {
       summary(`未生成更新说明（${notes.reason || "空"}），跳过自动发布。`);
-      writeSkipPlan({ currentVersion, tag: previous.tag_name, headSha });
+      writeSkipPlan({ currentVersion, tag: previous.tag_name, headSha, channel });
       return;
     }
   }
@@ -370,6 +383,7 @@ async function main() {
   const plan = {
     shouldBuild: true,
     publish: shouldPublish,
+    channel,
     autoBump,
     version,
     tag,
@@ -382,11 +396,12 @@ async function main() {
   writeOutputs({
     should_build: outputFlag(true),
     publish: outputFlag(shouldPublish),
+    channel,
     version,
     release_tag: tag,
     auto_bump: autoBump,
   });
-  summary(`准备发布 Cooool Mark ${tag}（autoBump=${autoBump}, commits=${userCommits.length}）`);
+  summary(`准备发布 Cooool Mark ${tag}（channel=${channel}, autoBump=${autoBump}, commits=${userCommits.length}）`);
 }
 
 const isMain =

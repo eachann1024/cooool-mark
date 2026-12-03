@@ -1,0 +1,1075 @@
+{
+  "schema_version": 1,
+  "repo": "eachann1024/cooool-mark",
+  "updated_at": "2026-12-02T21:14:38.736Z",
+  "latest_version": "1.0.37",
+  "latest_tag": "v1.0.37",
+  "releases": [
+    {
+      "version": "1.0.37",
+      "tag": "v1.0.37",
+      "published_at": "2026-12-02T21:14:38Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.37",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "优化本地 AI 自动润色与 OpenAI 兼容接口体验。"
+        ],
+        "improvements": [
+          "优化本地 AI 自动润色与 OpenAI 兼容接口体验。"
+        ],
+        "fixes": [
+          "网格视图改用紧凑横卡排版，并在分组标题与侧栏显示书签数量。",
+          "网格视图改用紧凑横卡排版，并在分组标题与侧栏显示书签数量。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Replace Copy as Markdown with Copy for AI."
+        ],
+        "improvements": [
+          "Copy only lightweight structure for AI context."
+        ],
+        "fixes": [
+          "Support dropping bookmarks on empty grid slots and sub headers.",
+          "Keep card border width stable to prevent content jitter on right-click."
+        ],
+        "other": []
+      },
+      "assets": [
+        {
+          "name": "cooool-mark-macos-arm64.dmg",
+          "browser_download_url": "https://github.com/eachann1024/cooool-mark/releases/download/v1.0.37/cooool-mark-macos-arm64.dmg",
+          "size": 8280103,
+          "sha256": "ab3905bc66b986f8856160421e64673bbcd7bfd5172b4555d1a1e94a4a32a04f"
+        },
+        {
+          "name": "cooool-mark-macos-x64.dmg",
+          "browser_download_url": "https://github.com/eachann1024/cooool-mark/releases/download/v1.0.37/cooool-mark-macos-x64.dmg",
+          "size": 9141800,
+          "sha256": "15470e21d08e48d9e8f1e910af555174f7608dc5a6d0b6618c0f12478d0a24ed"
+        },
+        {
+          "name": "cooool-mark-windows-x64-setup.exe",
+          "browser_download_url": "https://github.com/eachann1024/cooool-mark/releases/download/v1.0.37/cooool-mark-windows-x64-setup.exe",
+          "size": 8098393,
+          "sha256": "ee24d8883572b9640b17d28a1723112566f823cd57a9677ac07ffbe1eae3be82"
+        },
+        {
+          "name": "cooool-mark-linux-x64.deb",
+          "browser_download_url": "https://github.com/eachann1024/cooool-mark/releases/download/v1.0.37/cooool-mark-linux-x64.deb",
+          "size": 6384178,
+          "sha256": "cab7f807aadafca72b6102946770c07acbe7b6dba7173d32af7e1e3cc62e23a4"
+        },
+        {
+          "name": "cooool-mark-linux-x64.AppImage",
+          "browser_download_url": "https://github.com/eachann1024/cooool-mark/releases/download/v1.0.37/cooool-mark-linux-x64.AppImage",
+          "size": 18917880,
+          "sha256": "5d3c40a58ed439c92952283d149dc6033b8c53567b8ed92e2cc476717e069de9"
+        }
+      ]
+    },
+    {
+      "version": "1.0.36",
+      "tag": "v1.0.36",
+      "published_at": "2026-12-02T10:55:12Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.36",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [
+          "优化了界面细节与交互流畅度。"
+        ],
+        "fixes": [
+          "优化本地 AI 自动润色与 OpenAI 兼容接口体验。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [
+          "Remove copy title action and shortcut."
+        ],
+        "fixes": [
+          "Enforce app language for both title and note across all source languages."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.35",
+      "tag": "v1.0.35",
+      "published_at": "2026-12-02T10:01:06Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.35",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "新增了一项提升书签整理与检索效率的功能。"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Align Latin typography with Amp (Google Sans Flex)."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.34",
+      "tag": "v1.0.34",
+      "published_at": "2026-12-02T09:49:36Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.34",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "优化拼音秒搜、贴网址快速入库与模板书签体验。",
+          "优化本地 AI 自动润色与 OpenAI 兼容接口体验。"
+        ],
+        "improvements": [
+          "优化了界面细节与交互流畅度。"
+        ],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Default search fields to English input with a settings toggle.",
+          "Translate foreign bookmark titles into app language."
+        ],
+        "improvements": [
+          "Remove System Default option from language selector."
+        ],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.33",
+      "tag": "v1.0.33",
+      "published_at": "2026-11-27T17:40:09Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.33",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "优化菜单栏、刘海与贴边滑出唤出体验。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Crisper icons and calmer search focus in expanded panel."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.32",
+      "tag": "v1.0.32",
+      "published_at": "2026-11-27T17:35:49Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.32",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "优化菜单栏、刘海与贴边滑出唤出体验。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Size collapsed notch from the display's real camera housing."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.31",
+      "tag": "v1.0.31",
+      "published_at": "2026-11-27T15:09:57Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.31",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "修复了一处日常使用与界面交互问题。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Normalize bookmark URL schemes before opening."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.30",
+      "tag": "v1.0.30",
+      "published_at": "2026-11-27T07:45:16Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.30",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "优化拼音秒搜、贴网址快速入库与模板书签体验。"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Search engines from template bookmarks with keyword lock."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.29",
+      "tag": "v1.0.29",
+      "published_at": "2026-11-24T05:30:28Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.29",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "修复了一处日常使用与界面交互问题。",
+          "优化本地 AI 自动润色与 OpenAI 兼容接口体验。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Show feedback for bookmark actions.",
+          "Report failed polish instead of no changes."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.27",
+      "tag": "v1.0.27",
+      "published_at": "2026-11-22T12:44:14Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.27",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "修复了一处日常使用与界面交互问题。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Show bookmark tooltips only when title or description is truncated."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.26",
+      "tag": "v1.0.26",
+      "published_at": "2026-11-22T12:37:43Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.26",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "优化菜单栏、刘海与贴边滑出唤出体验。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Defer window shrink until collapse animation settles and require notched display."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.25",
+      "tag": "v1.0.25",
+      "published_at": "2026-11-22T12:19:39Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.25",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "优化本地 AI 自动润色与 OpenAI 兼容接口体验。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Clear stale AI notes on re-polish when page content cannot be fetched."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.24",
+      "tag": "v1.0.24",
+      "published_at": "2026-11-22T12:05:57Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.24",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "优化本地 AI 自动润色与 OpenAI 兼容接口体验。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Prevent AI polish hallucinations when webpage content cannot be fetched."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.23",
+      "tag": "v1.0.23",
+      "published_at": "2026-11-22T11:40:05Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.23",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "优化本地 AI 自动润色与 OpenAI 兼容接口体验。"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Support instant bookmark save with background recognition and improve AI polish quality."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.22",
+      "tag": "v1.0.22",
+      "published_at": "2026-11-22T09:54:33Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.22",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [
+          "优化了界面细节与交互流畅度。"
+        ],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [
+          "Remove bookmark tags feature."
+        ],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.21",
+      "tag": "v1.0.21",
+      "published_at": "2026-11-22T09:33:49Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.21",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "网格视图改用紧凑横卡排版，并在分组标题与侧栏显示书签数量。"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Add customizable compact card notes with fade and Cmd+click multi-select copy."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.20",
+      "tag": "v1.0.20",
+      "published_at": "2026-11-21T08:29:38Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.20",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "修复了一处日常使用与界面交互问题。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Polished everyday bookmark management and interface details."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.19",
+      "tag": "v1.0.19",
+      "published_at": "2026-11-21T08:11:12Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.19",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "滚动浏览书签列表时，左侧子分组选中项会自动联动高亮。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Snapshot groups and subs before rendering to prevent out-of-bounds panic on delete."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.18",
+      "tag": "v1.0.18",
+      "published_at": "2026-11-21T08:05:08Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.18",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "新增了一项提升书签整理与检索效率的功能。"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Polished everyday bookmark management and interface details."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.17",
+      "tag": "v1.0.17",
+      "published_at": "2026-11-21T05:53:59Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.17",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "网格视图改用紧凑横卡排版，并在分组标题与侧栏显示书签数量。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Plate low-contrast icons and drop ring when context menu closes."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.16",
+      "tag": "v1.0.16",
+      "published_at": "2026-11-21T05:08:40Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.16",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "新增了一项提升书签整理与检索效率的功能。"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Swap in staged update silently on normal quit."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.15",
+      "tag": "v1.0.15",
+      "published_at": "2026-11-21T03:38:30Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.15",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "新增了一项提升书签整理与检索效率的功能。"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "In-app updater with verified download and one-click restart."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.14",
+      "tag": "v1.0.14",
+      "published_at": "2026-11-20T19:19:55Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.14",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "滚动浏览书签列表时，左侧子分组选中项会自动联动高亮。"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Drag to reorder sidebar groups and sub tabs with live make-way animation."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.13",
+      "tag": "v1.0.13",
+      "published_at": "2026-11-20T18:29:36Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.13",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "滚动浏览书签列表时，左侧子分组选中项会自动联动高亮。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Sidebar click and Esc outside field close inline search."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.12",
+      "tag": "v1.0.12",
+      "published_at": "2026-11-20T14:46:48Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.12",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "优化拼音秒搜、贴网址快速入库与模板书签体验。"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Inline search takes over main window header instead of modal."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.11",
+      "tag": "v1.0.11",
+      "published_at": "2026-11-20T14:45:00Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.11",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [
+          "优化拼音秒搜、贴网址快速入库与模板书签体验。"
+        ],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [
+          "Remove global quick search window, route hotkey to main window search."
+        ],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.10",
+      "tag": "v1.0.10",
+      "published_at": "2026-11-20T14:16:58Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.10",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [
+          "优化了界面细节与交互流畅度。"
+        ],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [
+          "Drop menu items duplicated in settings and header."
+        ],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.9",
+      "tag": "v1.0.9",
+      "published_at": "2026-11-20T14:09:34Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.9",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "优化本地存储、iCloud 同步与浏览器书签导入恢复。"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Pick file before opening import window and keep plus button in header."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.8",
+      "tag": "v1.0.8",
+      "published_at": "2026-11-20T14:07:32Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.8",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "滚动浏览书签列表时，左侧子分组选中项会自动联动高亮。"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Support full-header horizontal wheel scrolling and consolidate actions into more menu."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.7",
+      "tag": "v1.0.7",
+      "published_at": "2026-11-20T13:57:01Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.7",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "滚动浏览书签列表时，左侧子分组选中项会自动联动高亮。"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Move primary groups to sidebar and show sub-groups in header when >1."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.6",
+      "tag": "v1.0.6",
+      "published_at": "2026-11-20T13:49:14Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.6",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "修复了一处日常使用与界面交互问题。",
+          "优化拼音秒搜、贴网址快速入库与模板书签体验。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Unify Wayland portal batching and guard stale activations.",
+          "Remove inline action buttons on search result rows in favor of right-click menu."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.5",
+      "tag": "v1.0.5",
+      "published_at": "2026-11-20T13:12:49Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.5",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "优化拼音秒搜、贴网址快速入库与模板书签体验。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Hide global quick search when clicking outside."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.4",
+      "tag": "v1.0.4",
+      "published_at": "2026-11-20T13:01:36Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.4",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "优化本地 AI 自动润色与 OpenAI 兼容接口体验。",
+          "网格视图改用紧凑横卡排版，并在分组标题与侧栏显示书签数量。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Harden shortcuts, local AI cancellation, backup parsing, and editor/settings state.",
+          "Left-align radio option headers in storage and local AI model cards."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.3",
+      "tag": "v1.0.3",
+      "published_at": "2026-11-20T12:18:14Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.3",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "网格视图改用紧凑横卡排版，并在分组标题与侧栏显示书签数量。",
+          "网格视图改用紧凑横卡排版，并在分组标题与侧栏显示书签数量。",
+          "优化本地 AI 自动润色与 OpenAI 兼容接口体验。",
+          "优化菜单栏、刘海与贴边滑出唤出体验。"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Click-to-open grid cards with compact/standard/detail sizes, right-click menu, and icons on all menus.",
+          "One-line titles; notes get up to 2 lines (standard) / 3 lines (detail).",
+          "Use Tsanger JinKai for title font and system default for main font.",
+          "Polished everyday bookmark management and interface details."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.2",
+      "tag": "v1.0.2",
+      "published_at": "2026-11-20T10:21:26Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.2",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "优化拼音秒搜、贴网址快速入库与模板书签体验。"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Replace permanent search bars with type-to-search, floating search modal, and global quick search."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "published_at": "2026-11-20T09:47:55Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.1",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "优化菜单栏、刘海与贴边滑出唤出体验。"
+        ],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [],
+        "improvements": [],
+        "fixes": [
+          "Persist view mode, active sub-group, mode groups and flush settings on quit."
+        ],
+        "other": []
+      },
+      "assets": []
+    },
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "published_at": "2026-11-20T09:45:52Z",
+      "html_url": "https://github.com/eachann1024/cooool-mark/releases/tag/v1.0.0",
+      "prerelease": false,
+      "channel": "stable",
+      "zh": {
+        "highlights": "",
+        "new": [
+          "Cooool Mark 首个开源桌面版本发布，支持 macOS、Windows 与 Linux。",
+          "滚动浏览书签列表时，左侧子分组选中项会自动联动高亮。",
+          "网格视图改用紧凑横卡排版，并在分组标题与侧栏显示书签数量。"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "en": {
+        "highlights": "",
+        "new": [
+          "Initialize Cooool Mark with reliable interaction state.",
+          "Add dynamic sidebar follow when scrolling bookmark list.",
+          "Redesign grid view with compact horizontal cards and subgroup counts."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "other": []
+      },
+      "assets": []
+    }
+  ]
+}

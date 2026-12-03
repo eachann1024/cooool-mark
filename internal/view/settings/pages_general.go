@@ -470,6 +470,26 @@ func (s *state) aboutUpdatesCard(c *ui.Context, p *theme.Palette) {
 			s.updateAvailableSection(c, p, snap)
 		}
 
+		segmentedRow(c, p, locales.SettingsUpdateChannel(), string(snap.ReleaseChannel),
+			[]string{locales.SettingsUpdateChannelStable(), locales.SettingsUpdateChannelNightly()},
+			[]string{string(update.ReleaseStable), string(update.ReleaseNightly)},
+			func(val string) { a.Updater.SetReleaseChannel(update.ReleaseChannel(val)) })
+
+		if snap.ReleaseChannel == update.ReleaseNightly {
+			ui.Row(c).FillWidth().Padding(8, 16).Children(func() {
+				ui.Text(c, locales.SettingsUpdateChannelNightlyNote()).FontSize(12).TextColor(p.Muted).Wrap()
+			})
+		} else if snap.WaitingForStable {
+			ui.Row(c).FillWidth().Padding(8, 16).Children(func() {
+				ui.Text(c, locales.SettingsUpdateWaitingStable()).FontSize(12).TextColor(p.Muted).Wrap()
+			})
+		}
+
+		autoDownload := snap.AutoDownload
+		switchRow(c, p, locales.SettingsUpdateAutoDownload(), &autoDownload, func() {
+			a.Updater.SetAutoDownload(autoDownload)
+		})
+
 		segmentedRow(c, p, locales.SettingsUpdateSource(), string(snap.SourceMode),
 			[]string{locales.SettingsUpdateSourceAuto(), locales.SettingsUpdateSourceMirror(), locales.SettingsUpdateSourceGitHub()},
 			[]string{string(update.SourceAuto), string(update.SourceMirror), string(update.SourceGitHub)},
