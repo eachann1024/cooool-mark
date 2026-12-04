@@ -320,7 +320,7 @@ func templateBookmark(lib *model.Library, id string) *model.Bookmark {
 	return nil
 }
 
-func groupBookmarks(lib *model.Library, g *model.Group) []*model.Bookmark {
+func groupBookmarks(a *app.App, lib *model.Library, g *model.Group) []*model.Bookmark {
 	if lib == nil || g == nil {
 		return nil
 	}
@@ -337,7 +337,7 @@ func groupBookmarks(lib *model.Library, g *model.Group) []*model.Bookmark {
 			out = append(out, b)
 		}
 	}
-	return out
+	return a.FilterListed(out)
 }
 
 func searchBookmarks(a *app.App, query, groupID string) []*model.Bookmark {
@@ -350,7 +350,7 @@ func searchBookmarks(a *app.App, query, groupID string) []*model.Bookmark {
 		hits := a.Search.Search(lib, q, groupID)
 		out := make([]*model.Bookmark, 0, len(hits))
 		for _, h := range hits {
-			if h.B != nil {
+			if h.B != nil && a.Listed(h.B) {
 				out = append(out, h.B)
 			}
 		}
@@ -362,7 +362,7 @@ func searchBookmarks(a *app.App, query, groupID string) []*model.Bookmark {
 		if groupID != "" && b.GroupID != groupID {
 			continue
 		}
-		if strings.Contains(strings.ToLower(b.Title+" "+b.URL+" "+b.Note), low) {
+		if a.Listed(b) && strings.Contains(strings.ToLower(b.Title+" "+b.URL+" "+b.Note), low) {
 			out = append(out, b)
 		}
 	}
@@ -379,7 +379,13 @@ type modeSearchState struct {
 	scrollMoved   bool
 	caretPending  bool
 	pendingCaret  int
+	// picked is set once Up / Down chose a row for this query.
+	picked bool
 }
+
+// modeNoPick is selIdx while no row is chosen: a search without bookmark
+// hits whose Enter fallback is off waits for Up / Down or a click.
+const modeNoPick = -1000
 
 func (s *modeSearchState) reset() {
 	s.query = ""
@@ -390,11 +396,13 @@ func (s *modeSearchState) reset() {
 	s.scrollMoved = false
 	s.caretPending = false
 	s.pendingCaret = 0
+	s.picked = false
 }
 
 func (s *modeSearchState) unlockKeepQuery() {
 	s.lockedID = ""
 	s.lockedKW = ""
+	s.picked = false
 	s.selIdx = 0
 	s.selTemplateID = ""
 	s.scrollMoved = false
@@ -586,6 +594,7 @@ func renderModeSearchBox(
 		}
 		if in.Changed() {
 			st.selIdx = 0
+			st.picked = false
 			if st.lockedID == "" {
 				if b, rest, ok := a.ParseLock(st.query); ok && b != nil {
 					kw := ""
@@ -649,21 +658,42 @@ func handleModeSearchNav(
 		st.selTemplateID = ""
 		return
 	}
-	st.selIdx = max(0, min(st.selIdx, total-1))
-	if in.Shortcut(0, ui.KeyDown) {
-		st.selIdx = min(st.selIdx+1, total-1)
-		st.scrollMoved = true
-	}
-	if in.Shortcut(0, ui.KeyUp) {
-		st.selIdx = max(st.selIdx-1, 0)
-		st.scrollMoved = true
-	}
-	if st.selIdx < len(hits) && hits[st.selIdx].IsTemplate() {
-		st.selTemplateID = hits[st.selIdx].ID
+	if len(hits) == 0 && !st.picked && a.FallbackEngine() == nil {
+		// No hit and no fallback: Enter waits until a row is chosen.
+		st.selIdx = modeNoPick
+		if in.Shortcut(0, ui.KeyDown) || in.Shortcut(0, ui.KeyUp) {
+			st.selIdx = 0
+			st.picked = true
+			st.scrollMoved = true
+		}
 	} else {
+		st.selIdx = max(0, min(st.selIdx, total-1))
+		if in.Shortcut(0, ui.KeyDown) {
+			st.selIdx = min(st.selIdx+1, total-1)
+			st.picked = true
+			st.scrollMoved = true
+		}
+		if in.Shortcut(0, ui.KeyUp) {
+			st.selIdx = max(st.selIdx-1, 0)
+			st.picked = true
+			st.scrollMoved = true
+		}
+	}
+	switch {
+	case st.selIdx < 0:
+		st.selTemplateID = ""
+	case st.selIdx < len(hits) && hits[st.selIdx].IsTemplate():
+		st.selTemplateID = hits[st.selIdx].ID
+	case st.selIdx >= len(hits):
+		// Tab locks a picked engine row as well.
+		st.selTemplateID = engines[st.selIdx-len(hits)].ID
+	default:
 		st.selTemplateID = ""
 	}
 	if in.Submitted() {
+		if st.selIdx < 0 {
+			return
+		}
 		if st.selIdx < len(hits) {
 			// A template opens its site root; Tab locks it to search instead.
 			a.Open(hits[st.selIdx], "")

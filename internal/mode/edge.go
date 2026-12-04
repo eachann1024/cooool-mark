@@ -281,6 +281,7 @@ func (e *edgeMode) view(c *ui.Context) {
 		if ch, ok := widget.TypedSearchKey(c); ok {
 			e.search.query += ch
 			e.search.selIdx = 0
+			e.search.picked = false
 			e.search.caretPending = true
 			e.search.pendingCaret = utf8.RuneCountInString(e.search.query)
 			e.list.ScrollTo(0, ui.Start)
@@ -714,14 +715,14 @@ func (e *edgeMode) viewPanel(c *ui.Context, p *theme.Palette, lib *model.Library
 }
 
 func (e *edgeMode) currentRows(lib *model.Library, q string) ([]edgeRow, []*model.Bookmark, []*model.Bookmark) {
-	if e.cache.library == lib && e.cache.revision == lib.Revision && e.cache.groupID == e.groupID && e.cache.query == q {
+	if e.cache.library == lib && e.cache.revision == e.app.ListRev(lib) && e.cache.groupID == e.groupID && e.cache.query == q {
 		return e.cache.rows, e.cache.hits, e.cache.engines
 	}
 	var rows []edgeRow
 	var hits, engines []*model.Bookmark
 	if q != "" {
 		hits = searchBookmarks(e.app, q, "")
-		engines = e.app.Engines()
+		engines, _ = e.app.SearchRows()
 		rows = make([]edgeRow, 0, len(hits)+len(engines)+1)
 		for i, bm := range hits {
 			rows = append(rows, edgeRow{kind: edgeRowBookmark, b: bm, selIdx: i})
@@ -735,7 +736,7 @@ func (e *edgeMode) currentRows(lib *model.Library, q string) ([]edgeRow, []*mode
 	} else if len(lib.Groups) > 0 {
 		g := activeGroup(lib, e.groupID)
 		for _, sub := range g.Subs {
-			items := lib.In(g.ID, sub.ID)
+			items := e.app.FilterListed(lib.In(g.ID, sub.ID))
 			if len(items) == 0 {
 				continue
 			}
@@ -746,7 +747,7 @@ func (e *edgeMode) currentRows(lib *model.Library, q string) ([]edgeRow, []*mode
 		}
 	}
 	e.cache.library = lib
-	e.cache.revision = lib.Revision
+	e.cache.revision = e.app.ListRev(lib)
 	e.cache.groupID = e.groupID
 	e.cache.query = q
 	e.cache.rows = rows

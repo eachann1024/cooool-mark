@@ -42,6 +42,7 @@ type mainState struct {
 	lockedKeyword  string
 	searchScope    string // "" = 全部, else groupID
 	searchIdx      int
+	searchPicked   bool // Up / Down chose a row for this query
 	searchList     ui.ListState
 	searchCache struct {
 		library  *model.Library
@@ -219,6 +220,7 @@ func ShowSearch(a *app.App, q string) {
 	state.lockedKeyword = ""
 	state.searchScope = ""
 	state.searchIdx = 0
+	state.searchPicked = false
 	state.tplBookmarkID = ""
 	state.tplQuery = ""
 	state.pendingSearchCaret = -1
@@ -256,6 +258,7 @@ func (s *mainState) view(c *ui.Context) {
 	if s.searchScope != "" && lib.Group(s.searchScope) == nil {
 		s.searchScope = ""
 		s.searchIdx = 0
+		s.searchPicked = false
 		s.searchList.ScrollTo(0, ui.Start)
 	}
 	if b := lib.Bookmark(s.tplBookmarkID); b == nil || !b.IsTemplate() {
@@ -331,6 +334,7 @@ func (s *mainState) openSearch(c *ui.Context, initial string, selectAll bool) {
 	s.lockedKeyword = ""
 	s.searchScope = ""
 	s.searchIdx = 0
+	s.searchPicked = false
 	s.searchScrollMoved = false
 	s.tplBookmarkID = ""
 	s.tplQuery = ""
@@ -366,6 +370,7 @@ func (s *mainState) clearSearch() {
 	s.lockedKeyword = ""
 	s.searchScope = ""
 	s.searchIdx = 0
+	s.searchPicked = false
 	s.searchList.ScrollTo(0, ui.Start)
 	s.tplBookmarkID = ""
 	s.tplQuery = ""

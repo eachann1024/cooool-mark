@@ -43,6 +43,8 @@ type state struct {
 	saveTimer *time.Timer
 	keyTimer  *time.Timer
 	keySeq    int
+
+	eng engineState
 }
 
 var (
@@ -525,16 +527,23 @@ func (s *state) content(c *ui.Context, p *theme.Palette, bar ui.TitleBar) {
 		padR := max(float32(24), bar.Right+16)
 		ui.Row(c).Height(headH).FillWidth().Padding(0, padR, 0, 32).AlignItems(ui.Center).DragWindow().Children(func() {
 			widget.Title(c, p, pageTitle(s.page), 16).Translate(0, -0.5)
+			if s.page == "engines" {
+				ui.Spacer(c)
+				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() { s.fallbackPicker(c, p) })
+			}
 		})
 		ui.Box(c).Height(1).FillWidth().Background(p.Line)
+
+		if s.page == "engines" {
+			s.pageEngines(c, p)
+			return
+		}
 
 		widget.AutoScrollbar(c, ui.Scroll(c.Key("page-"+s.page))).Grow(1).FillWidth().Padding(22, 32, 40, 32).Children(func() {
 			ui.Column(c).MaxWidth(640).FillWidth().Gap(14).Children(func() {
 				switch s.page {
 				case "general":
 					s.pageGeneral(c, p)
-				case "engines":
-					s.pageEngines(c, p)
 				case "ai":
 					s.pageAI(c, p)
 				case "data":

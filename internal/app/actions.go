@@ -105,7 +105,13 @@ func (a *App) saveBookmark(b model.Bookmark, toast, autoPolish bool) string {
 		}
 	})
 	if isNew {
-		if toast {
+		if toast && b.IsTemplate() && !a.Settings.ShowTemplatesInList && a.Win.ShowSettings != nil {
+			id := b.ID
+			a.SayAction(locales.ToastSavedToSearch(), locales.ActionView(), func() {
+				a.FocusEngine = id
+				a.Win.ShowSettings("engines")
+			})
+		} else if toast {
 			a.Say(locales.ToastSavedTo(a.PathOf(&b)))
 		}
 		if autoPolish {

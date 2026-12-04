@@ -2268,11 +2268,11 @@ func (msgs Messages) SettingsPageData() string {
 	return Catalog.Format(msgs.locale, "settingsPageData", nil)
 }
 
-// SettingsPageEngines says "Search engines"
+// SettingsPageEngines says "Search"
 // in the language the app shows.
 func SettingsPageEngines() string { return In(i18n.Locale()).SettingsPageEngines() }
 
-// SettingsPageEngines says "Search engines"
+// SettingsPageEngines says "Search"
 // in the language of msgs.
 func (msgs Messages) SettingsPageEngines() string {
 	return Catalog.Format(msgs.locale, "settingsPageEngines", nil)
@@ -4704,4 +4704,306 @@ func ToastCopiedForAI() string { return In(i18n.Locale()).ToastCopiedForAI() }
 // in the language of msgs.
 func (msgs Messages) ToastCopiedForAI() string {
 	return Catalog.Format(msgs.locale, "toastCopiedForAI", nil)
+}
+
+// SearchFilterPlaceholder says "Name, trigger or pinyin"
+// in the language the app shows.
+func SearchFilterPlaceholder() string { return In(i18n.Locale()).SearchFilterPlaceholder() }
+
+// SearchFilterPlaceholder says "Name, trigger or pinyin"
+// in the language of msgs.
+func (msgs Messages) SearchFilterPlaceholder() string {
+	return Catalog.Format(msgs.locale, "searchFilterPlaceholder", nil)
+}
+
+// SearchAddSource says "Add search source"
+// in the language the app shows.
+func SearchAddSource() string { return In(i18n.Locale()).SearchAddSource() }
+
+// SearchAddSource says "Add search source"
+// in the language of msgs.
+func (msgs Messages) SearchAddSource() string {
+	return Catalog.Format(msgs.locale, "searchAddSource", nil)
+}
+
+// SearchNewSource says "New search source"
+// in the language the app shows.
+func SearchNewSource() string { return In(i18n.Locale()).SearchNewSource() }
+
+// SearchNewSource says "New search source"
+// in the language of msgs.
+func (msgs Messages) SearchNewSource() string {
+	return Catalog.Format(msgs.locale, "searchNewSource", nil)
+}
+
+// SearchNoSources says "No search sources yet"
+// in the language the app shows.
+func SearchNoSources() string { return In(i18n.Locale()).SearchNoSources() }
+
+// SearchNoSources says "No search sources yet"
+// in the language of msgs.
+func (msgs Messages) SearchNoSources() string {
+	return Catalog.Format(msgs.locale, "searchNoSources", nil)
+}
+
+// SearchNoMatch says "No matching sources"
+// in the language the app shows.
+func SearchNoMatch() string { return In(i18n.Locale()).SearchNoMatch() }
+
+// SearchNoMatch says "No matching sources"
+// in the language of msgs.
+func (msgs Messages) SearchNoMatch() string {
+	return Catalog.Format(msgs.locale, "searchNoMatch", nil)
+}
+
+// SearchClearFilter says "Clear filter"
+// in the language the app shows.
+func SearchClearFilter() string { return In(i18n.Locale()).SearchClearFilter() }
+
+// SearchClearFilter says "Clear filter"
+// in the language of msgs.
+func (msgs Messages) SearchClearFilter() string {
+	return Catalog.Format(msgs.locale, "searchClearFilter", nil)
+}
+
+// SearchShowInList says "Also show in bookmark lists"
+// in the language the app shows.
+func SearchShowInList() string { return In(i18n.Locale()).SearchShowInList() }
+
+// SearchShowInList says "Also show in bookmark lists"
+// in the language of msgs.
+func (msgs Messages) SearchShowInList() string {
+	return Catalog.Format(msgs.locale, "searchShowInList", nil)
+}
+
+// SearchFallbackLabel says "Enter searches with"
+// in the language the app shows.
+func SearchFallbackLabel() string { return In(i18n.Locale()).SearchFallbackLabel() }
+
+// SearchFallbackLabel says "Enter searches with"
+// in the language of msgs.
+func (msgs Messages) SearchFallbackLabel() string {
+	return Catalog.Format(msgs.locale, "searchFallbackLabel", nil)
+}
+
+// SearchFallbackNone says "Nothing"
+// in the language the app shows.
+func SearchFallbackNone() string { return In(i18n.Locale()).SearchFallbackNone() }
+
+// SearchFallbackNone says "Nothing"
+// in the language of msgs.
+func (msgs Messages) SearchFallbackNone() string {
+	return Catalog.Format(msgs.locale, "searchFallbackNone", nil)
+}
+
+// SearchFallbackFirst says "Top source"
+// in the language the app shows.
+func SearchFallbackFirst() string { return In(i18n.Locale()).SearchFallbackFirst() }
+
+// SearchFallbackFirst says "Top source"
+// in the language of msgs.
+func (msgs Messages) SearchFallbackFirst() string {
+	return Catalog.Format(msgs.locale, "searchFallbackFirst", nil)
+}
+
+// SearchListed says "Show in search options"
+// in the language the app shows.
+func SearchListed() string { return In(i18n.Locale()).SearchListed() }
+
+// SearchListed says "Show in search options"
+// in the language of msgs.
+func (msgs Messages) SearchListed() string {
+	return Catalog.Format(msgs.locale, "searchListed", nil)
+}
+
+// SearchStatusListed says "#{n} · Listed"
+// in the language the app shows.
+func SearchStatusListed(n string) string { return In(i18n.Locale()).SearchStatusListed(n) }
+
+// SearchStatusListed says "#{n} · Listed"
+// in the language of msgs.
+func (msgs Messages) SearchStatusListed(n string) string {
+	return Catalog.Format(msgs.locale, "searchStatusListed", map[string]any{"n": n})
+}
+
+// SearchStatusUnlisted says "#{n} · Unlisted"
+// in the language the app shows.
+func SearchStatusUnlisted(n string) string { return In(i18n.Locale()).SearchStatusUnlisted(n) }
+
+// SearchStatusUnlisted says "#{n} · Unlisted"
+// in the language of msgs.
+func (msgs Messages) SearchStatusUnlisted(n string) string {
+	return Catalog.Format(msgs.locale, "searchStatusUnlisted", map[string]any{"n": n})
+}
+
+// SearchUnlistedTag says "Unlisted"
+// in the language the app shows.
+func SearchUnlistedTag() string { return In(i18n.Locale()).SearchUnlistedTag() }
+
+// SearchUnlistedTag says "Unlisted"
+// in the language of msgs.
+func (msgs Messages) SearchUnlistedTag() string {
+	return Catalog.Format(msgs.locale, "searchUnlistedTag", nil)
+}
+
+// SearchFieldName says "Name"
+// in the language the app shows.
+func SearchFieldName() string { return In(i18n.Locale()).SearchFieldName() }
+
+// SearchFieldName says "Name"
+// in the language of msgs.
+func (msgs Messages) SearchFieldName() string {
+	return Catalog.Format(msgs.locale, "searchFieldName", nil)
+}
+
+// SearchFieldKeywords says "Triggers (separate with spaces)"
+// in the language the app shows.
+func SearchFieldKeywords() string { return In(i18n.Locale()).SearchFieldKeywords() }
+
+// SearchFieldKeywords says "Triggers (separate with spaces)"
+// in the language of msgs.
+func (msgs Messages) SearchFieldKeywords() string {
+	return Catalog.Format(msgs.locale, "searchFieldKeywords", nil)
+}
+
+// SearchFieldURL says "URL (use '{query}' for the search words)"
+// in the language the app shows.
+func SearchFieldURL() string { return In(i18n.Locale()).SearchFieldURL() }
+
+// SearchFieldURL says "URL (use '{query}' for the search words)"
+// in the language of msgs.
+func (msgs Messages) SearchFieldURL() string {
+	return Catalog.Format(msgs.locale, "searchFieldURL", nil)
+}
+
+// SearchMark says "'{query}'"
+// in the language the app shows.
+func SearchMark() string { return In(i18n.Locale()).SearchMark() }
+
+// SearchMark says "'{query}'"
+// in the language of msgs.
+func (msgs Messages) SearchMark() string {
+	return Catalog.Format(msgs.locale, "searchMark", nil)
+}
+
+// SearchErrURL says "Enter a URL"
+// in the language the app shows.
+func SearchErrURL() string { return In(i18n.Locale()).SearchErrURL() }
+
+// SearchErrURL says "Enter a URL"
+// in the language of msgs.
+func (msgs Messages) SearchErrURL() string {
+	return Catalog.Format(msgs.locale, "searchErrURL", nil)
+}
+
+// SearchErrMark says "Replace the search words in the URL with '{query}'"
+// in the language the app shows.
+func SearchErrMark() string { return In(i18n.Locale()).SearchErrMark() }
+
+// SearchErrMark says "Replace the search words in the URL with '{query}'"
+// in the language of msgs.
+func (msgs Messages) SearchErrMark() string {
+	return Catalog.Format(msgs.locale, "searchErrMark", nil)
+}
+
+// SearchErrKeyword says "“{kw}” is used by {owner}"
+// in the language the app shows.
+func SearchErrKeyword(kw string, owner string) string {
+	return In(i18n.Locale()).SearchErrKeyword(kw, owner)
+}
+
+// SearchErrKeyword says "“{kw}” is used by {owner}"
+// in the language of msgs.
+func (msgs Messages) SearchErrKeyword(kw string, owner string) string {
+	return Catalog.Format(msgs.locale, "searchErrKeyword", map[string]any{"kw": kw, "owner": owner})
+}
+
+// SearchErrUnsaved says "Save or cancel your changes first"
+// in the language the app shows.
+func SearchErrUnsaved() string { return In(i18n.Locale()).SearchErrUnsaved() }
+
+// SearchErrUnsaved says "Save or cancel your changes first"
+// in the language of msgs.
+func (msgs Messages) SearchErrUnsaved() string {
+	return Catalog.Format(msgs.locale, "searchErrUnsaved", nil)
+}
+
+// SearchDetectReplace says "Replace “{value}” with '{query}'"
+// in the language the app shows.
+func SearchDetectReplace(value string) string { return In(i18n.Locale()).SearchDetectReplace(value) }
+
+// SearchDetectReplace says "Replace “{value}” with '{query}'"
+// in the language of msgs.
+func (msgs Messages) SearchDetectReplace(value string) string {
+	return Catalog.Format(msgs.locale, "searchDetectReplace", map[string]any{"value": value})
+}
+
+// SearchTry says "Try it"
+// in the language the app shows.
+func SearchTry() string { return In(i18n.Locale()).SearchTry() }
+
+// SearchTry says "Try it"
+// in the language of msgs.
+func (msgs Messages) SearchTry() string {
+	return Catalog.Format(msgs.locale, "searchTry", nil)
+}
+
+// SearchTryPlaceholder says "Words to search"
+// in the language the app shows.
+func SearchTryPlaceholder() string { return In(i18n.Locale()).SearchTryPlaceholder() }
+
+// SearchTryPlaceholder says "Words to search"
+// in the language of msgs.
+func (msgs Messages) SearchTryPlaceholder() string {
+	return Catalog.Format(msgs.locale, "searchTryPlaceholder", nil)
+}
+
+// SearchTriggerTip says "Type “{kw} ” in any search box to jump here"
+// in the language the app shows.
+func SearchTriggerTip(kw string) string { return In(i18n.Locale()).SearchTriggerTip(kw) }
+
+// SearchTriggerTip says "Type “{kw} ” in any search box to jump here"
+// in the language of msgs.
+func (msgs Messages) SearchTriggerTip(kw string) string {
+	return Catalog.Format(msgs.locale, "searchTriggerTip", map[string]any{"kw": kw})
+}
+
+// SearchTriggerNone says "No trigger: pick it from the search options"
+// in the language the app shows.
+func SearchTriggerNone() string { return In(i18n.Locale()).SearchTriggerNone() }
+
+// SearchTriggerNone says "No trigger: pick it from the search options"
+// in the language of msgs.
+func (msgs Messages) SearchTriggerNone() string {
+	return Catalog.Format(msgs.locale, "searchTriggerNone", nil)
+}
+
+// SearchDelete says "Delete source"
+// in the language the app shows.
+func SearchDelete() string { return In(i18n.Locale()).SearchDelete() }
+
+// SearchDelete says "Delete source"
+// in the language of msgs.
+func (msgs Messages) SearchDelete() string {
+	return Catalog.Format(msgs.locale, "searchDelete", nil)
+}
+
+// ToastSavedToSearch says "Saved to Settings → Search"
+// in the language the app shows.
+func ToastSavedToSearch() string { return In(i18n.Locale()).ToastSavedToSearch() }
+
+// ToastSavedToSearch says "Saved to Settings → Search"
+// in the language of msgs.
+func (msgs Messages) ToastSavedToSearch() string {
+	return Catalog.Format(msgs.locale, "toastSavedToSearch", nil)
+}
+
+// ActionView says "View"
+// in the language the app shows.
+func ActionView() string { return In(i18n.Locale()).ActionView() }
+
+// ActionView says "View"
+// in the language of msgs.
+func (msgs Messages) ActionView() string {
+	return Catalog.Format(msgs.locale, "actionView", nil)
 }

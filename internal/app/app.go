@@ -120,6 +120,8 @@ type App struct {
 	Group, Sub        string
 	View              string // list | grid
 	StealthBackground bool
+	// FocusEngine is a search source Settings → Search should show next.
+	FocusEngine string
 
 	Toast           Toast
 	Updater         *update.Service
@@ -146,6 +148,9 @@ type App struct {
 	updateDismissedStatus update.Status
 	updateDismissedVer    string
 	lastUpdateStatus      update.Status
+	// listGen counts changes of settings that reshape bookmark lists and
+	// engine rows (ListRev).
+	listGen int64
 	// PolishedAt marks bookmarks the AI just filled, for a 1.5 s highlight.
 	PolishedAt map[string]time.Time
 	// Enriching counts active background fetch / AI polish tasks per bookmark.
@@ -183,6 +188,9 @@ func New() (*App, error) {
 	a.Settings = model.DefaultSettings()
 	if data, err := os.ReadFile(a.settingsPath); err == nil {
 		_ = json.Unmarshal(data, &a.Settings)
+	} else if errors.Is(err, os.ErrNotExist) {
+		// A fresh install never searches the web on Enter by itself.
+		a.Settings.SearchFallback = model.SearchFallbackNone
 	}
 	defaults := model.DefaultSettings()
 	for field, value := range map[*string]string{

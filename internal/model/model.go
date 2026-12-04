@@ -433,6 +433,15 @@ type Settings struct {
 	// Last search engine (template bookmark ID) used to search.
 	LastEngineID string `json:"lastEngineId,omitempty"`
 
+	// SearchFallback is what Enter searches with when a search has no
+	// bookmark hit and no row was picked: "" the first listed engine (what
+	// installs before this setting did), SearchFallbackNone nothing, else a
+	// template bookmark ID.
+	SearchFallback string `json:"searchFallback,omitempty"`
+	// ShowTemplatesInList shows search templates among ordinary bookmarks
+	// (lists, grids, counts, bookmark hits). Off: they live in Settings → Search.
+	ShowTemplatesInList bool `json:"showTemplatesInList,omitempty"`
+
 	// Last group per summon mode, restored on launch.
 	NotchGroup string `json:"notchGroup,omitempty"`
 	TrayGroup  string `json:"trayGroup,omitempty"`
@@ -483,6 +492,9 @@ func DefaultSettings() Settings {
 		UseWebView: true,
 	}
 }
+
+// SearchFallbackNone: Enter never searches the web on its own.
+const SearchFallbackNone = "none"
 
 // DefaultSearchShortcut is the default global hotkey for Quick Search.
 const DefaultSearchShortcut = "Alt+Space"

@@ -39,6 +39,7 @@ func (s *mainState) lockEngine(c *ui.Context, eng *model.Bookmark, kw, rest stri
 	s.lockedKeyword = kw
 	s.query = rest
 	s.searchIdx = 0
+	s.searchPicked = false
 	s.searchScrollMoved = false
 	s.tplBookmarkID = ""
 	s.tplQuery = ""
@@ -54,6 +55,7 @@ func (s *mainState) unlockEngine(c *ui.Context, restoreKeyword bool) {
 	s.lockedEngineID = ""
 	s.lockedKeyword = ""
 	s.searchIdx = 0
+	s.searchPicked = false
 	s.searchScrollMoved = false
 	s.searchList.ScrollTo(0, ui.Start)
 	if restoreKeyword && kw != "" {
@@ -72,6 +74,7 @@ func (s *mainState) handleSearchEscape(c *ui.Context) {
 	case s.query != "":
 		s.query = ""
 		s.searchIdx = 0
+		s.searchPicked = false
 		s.searchScrollMoved = false
 		s.searchList.ScrollTo(0, ui.Start)
 		if c != nil {
@@ -95,11 +98,7 @@ func (s *mainState) buildSearchInline(c *ui.Context, p *theme.Palette) {
 	isURL := lockedEngine == nil && looksLikeURL(q)
 
 	hits, engines, total := s.searchCandidates(lib, lockedEngine, q, isURL)
-	if lockedEngine != nil || total == 0 {
-		s.searchIdx = 0
-	} else {
-		s.searchIdx = max(0, min(s.searchIdx, total-1))
-	}
+	s.settleSearchIdx(lockedEngine, q, isURL, hits, total)
 
 	bar := c.TitleBar()
 	h := widget.BarH(bar)
@@ -154,6 +153,7 @@ func (s *mainState) buildSearchInline(c *ui.Context, p *theme.Palette) {
 				if clr.Clicked() {
 					s.query = ""
 					s.searchIdx = 0
+					s.searchPicked = false
 					s.tplBookmarkID = ""
 					s.searchList.ScrollTo(0, ui.Start)
 					s.searchHandle.Focus(c)
@@ -183,8 +183,16 @@ func (s *mainState) buildSearchInline(c *ui.Context, p *theme.Palette) {
 	// Tab never moves focus (widget.View claims it window-wide), so the
 	// input takes it as its own shortcut to lock a search engine.
 	if searchIn.Shortcut(0, ui.KeyTab) && !s.moveOpen && lockedEngine == nil {
+		engIdx := s.searchIdx - len(hits)
+		if isURL {
+			engIdx--
+		}
 		if b := selectedSearchBookmark(hits, isURL, s.searchIdx); b != nil && b.IsTemplate() {
 			s.lockEngine(nil, b, "", "")
+			searchIn.ReplaceText(0, math.MaxInt, "")
+		} else if engIdx >= 0 && engIdx < len(engines) {
+			// Tab locks a picked engine row too.
+			s.lockEngine(nil, engines[engIdx], "", "")
 			searchIn.ReplaceText(0, math.MaxInt, "")
 		} else if strings.TrimSpace(s.query) == "" {
 			if eng := a.LastEngine(); eng != nil {
@@ -225,6 +233,7 @@ func (s *mainState) buildSearchInline(c *ui.Context, p *theme.Palette) {
 	if searchIn.Changed() {
 		s.tplBookmarkID = ""
 		s.searchIdx = 0
+		s.searchPicked = false
 		s.searchList.ScrollTo(0, ui.Start)
 		if lockedEngine == nil {
 			if eng, rest, ok := a.ParseLock(s.query); ok && eng != nil {
@@ -242,7 +251,9 @@ func (s *mainState) buildSearchInline(c *ui.Context, p *theme.Palette) {
 		isURL = lockedEngine == nil && looksLikeURL(q)
 		hits, engines, total = s.searchCandidates(lib, lockedEngine, q, isURL)
 		s.searchIdx = 0
+		s.searchPicked = false
 	}
+	s.settleSearchIdx(lockedEngine, q, isURL, hits, total)
 	offset := 0
 	if isURL {
 		offset = 1
@@ -257,10 +268,12 @@ func (s *mainState) buildSearchInline(c *ui.Context, p *theme.Palette) {
 	if lockedEngine == nil {
 		if searchIn.Shortcut(0, ui.KeyDown) && total > 0 {
 			s.searchIdx = min(s.searchIdx+1, total-1)
+			s.searchPicked = true
 			s.searchScrollMoved = true
 		}
 		if searchIn.Shortcut(0, ui.KeyUp) && total > 0 {
 			s.searchIdx = max(s.searchIdx-1, 0)
+			s.searchPicked = true
 			s.searchScrollMoved = true
 		}
 	}
@@ -270,7 +283,7 @@ func (s *mainState) buildSearchInline(c *ui.Context, p *theme.Palette) {
 				s.closeSearch(c)
 				return
 			}
-		} else if total > 0 {
+		} else if total > 0 && s.searchIdx >= 0 {
 			s.activateSearchIndex(c, hits, engines, q, isURL, s.searchIdx)
 			if !s.searchOpen {
 				return
@@ -353,7 +366,7 @@ func (s *mainState) searchCandidates(lib *model.Library, lockedEngine *model.Boo
 	} else {
 		hits = s.searchHits()
 		if !isURL {
-			engines = s.app.Engines()
+			engines, _ = s.app.SearchRows()
 		}
 	}
 	total = len(hits) + len(engines)
@@ -361,6 +374,21 @@ func (s *mainState) searchCandidates(lib *model.Library, lockedEngine *model.Boo
 		total++
 	}
 	return hits, engines, total
+}
+
+// settleSearchIdx clamps the chosen row. With no bookmark hit and Enter's
+// fallback off, no row is chosen (-1) until Up / Down picks one; Down then
+// lands on the first row.
+func (s *mainState) settleSearchIdx(lockedEngine *model.Bookmark, q string, isURL bool, hits []app.Hit, total int) {
+	switch {
+	case lockedEngine != nil || total == 0:
+		s.searchIdx = 0
+		s.searchPicked = false
+	case q != "" && !isURL && len(hits) == 0 && !s.searchPicked && s.app.FallbackEngine() == nil:
+		s.searchIdx = -1
+	default:
+		s.searchIdx = max(0, min(s.searchIdx, total-1))
+	}
 }
 
 func (s *mainState) buildLockedEnginePill(c *ui.Context, p *theme.Palette, eng *model.Bookmark) {
@@ -448,6 +476,7 @@ func (s *mainState) buildSearchEmptyState(c *ui.Context, p *theme.Palette, q str
 				if allBtn.Clicked() {
 					s.searchScope = ""
 					s.searchIdx = 0
+					s.searchPicked = false
 					s.searchHandle.Focus(c)
 				}
 			}
@@ -528,6 +557,9 @@ func (s *mainState) recentHits(lib *model.Library, groupID string, limit int) []
 	filtered := make([]*model.Bookmark, 0, len(live))
 	for _, b := range live {
 		if groupID != "" && b.GroupID != groupID {
+			continue
+		}
+		if !a.Listed(b) {
 			continue
 		}
 		filtered = append(filtered, b)

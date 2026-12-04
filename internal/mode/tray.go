@@ -373,6 +373,7 @@ func (t *trayMode) view(c *ui.Context, detached bool) {
 		if ch, ok := widget.TypedSearchKey(c); ok {
 			t.search.query += ch
 			t.search.selIdx = 0
+			t.search.picked = false
 			t.search.caretPending = true
 			t.search.pendingCaret = utf8.RuneCountInString(t.search.query)
 			t.flyoutList.ScrollTo(0, ui.Start)
@@ -717,18 +718,18 @@ func (t *trayMode) view(c *ui.Context, detached bool) {
 }
 
 func (t *trayMode) currentItems(lib *model.Library, q string) ([]*model.Bookmark, []*model.Bookmark) {
-	if t.cache.library == lib && t.cache.revision == lib.Revision && t.cache.groupID == t.groupID && t.cache.query == q {
+	if t.cache.library == lib && t.cache.revision == t.app.ListRev(lib) && t.cache.groupID == t.groupID && t.cache.query == q {
 		return t.cache.items, t.cache.engines
 	}
 	var items, engines []*model.Bookmark
 	if q != "" {
 		items = searchBookmarks(t.app, q, "")
-		engines = t.app.Engines()
+		engines, _ = t.app.SearchRows()
 	} else if len(lib.Groups) > 0 {
-		items = groupBookmarks(lib, activeGroup(lib, t.groupID))
+		items = groupBookmarks(t.app, lib, activeGroup(lib, t.groupID))
 	}
 	t.cache.library = lib
-	t.cache.revision = lib.Revision
+	t.cache.revision = t.app.ListRev(lib)
 	t.cache.groupID = t.groupID
 	t.cache.query = q
 	t.cache.items = items

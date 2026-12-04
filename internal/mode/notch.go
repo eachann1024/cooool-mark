@@ -230,18 +230,18 @@ func (n *notchMode) placeClosed(d mygo.Display) {
 
 func (n *notchMode) currentItems(lib *model.Library) ([]*model.Bookmark, []*model.Bookmark) {
 	q := n.search.trimmedQuery()
-	if n.cache.library == lib && n.cache.revision == lib.Revision && n.cache.groupID == n.groupID && n.cache.query == q {
+	if n.cache.library == lib && n.cache.revision == n.app.ListRev(lib) && n.cache.groupID == n.groupID && n.cache.query == q {
 		return n.cache.items, n.cache.engines
 	}
 	var items, engines []*model.Bookmark
 	if q != "" {
 		items = searchBookmarks(n.app, q, "")
-		engines = n.app.Engines()
+		engines, _ = n.app.SearchRows()
 	} else if len(lib.Groups) > 0 {
-		items = groupBookmarks(lib, activeGroup(lib, n.groupID))
+		items = groupBookmarks(n.app, lib, activeGroup(lib, n.groupID))
 	}
 	n.cache.library = lib
-	n.cache.revision = lib.Revision
+	n.cache.revision = n.app.ListRev(lib)
 	n.cache.groupID = n.groupID
 	n.cache.query = q
 	n.cache.items = items
@@ -408,6 +408,7 @@ func (n *notchMode) view(c *ui.Context) {
 		if ch, ok := widget.TypedSearchKey(c); ok {
 			n.search.query += ch
 			n.search.selIdx = 0
+			n.search.picked = false
 			n.search.caretPending = true
 			n.search.pendingCaret = utf8.RuneCountInString(n.search.query)
 			n.list.ScrollTo(0, ui.Start)

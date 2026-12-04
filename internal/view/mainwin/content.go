@@ -34,19 +34,19 @@ type browseRow struct {
 	lastInSub bool
 }
 
-func hasLiveBookmark(lib *model.Library) bool {
+func hasLiveBookmark(a *app.App, lib *model.Library) bool {
 	for i := range lib.Bookmarks {
-		if !lib.Bookmarks[i].InTrash() {
+		if !lib.Bookmarks[i].InTrash() && a.Listed(&lib.Bookmarks[i]) {
 			return true
 		}
 	}
 	return false
 }
 
-func hasGroupBookmark(lib *model.Library, groupID string) bool {
+func hasGroupBookmark(a *app.App, lib *model.Library, groupID string) bool {
 	for i := range lib.Bookmarks {
 		b := &lib.Bookmarks[i]
-		if !b.InTrash() && b.GroupID == groupID {
+		if !b.InTrash() && b.GroupID == groupID && a.Listed(b) {
 			return true
 		}
 	}
@@ -55,7 +55,7 @@ func hasGroupBookmark(lib *model.Library, groupID string) bool {
 
 func (s *mainState) ensureGroupCache(lib *model.Library, g *model.Group) (subs [][]*model.Bookmark, ids []string) {
 	c := &s.groupCache
-	if c.library == lib && c.revision == lib.Revision && c.groupID == g.ID {
+	if c.library == lib && c.revision == s.app.ListRev(lib) && c.groupID == g.ID {
 		return c.subs, c.ids
 	}
 	subs = make([][]*model.Bookmark, len(g.Subs))
@@ -66,7 +66,7 @@ func (s *mainState) ensureGroupCache(lib *model.Library, g *model.Group) (subs [
 	total := 0
 	for i := range lib.Bookmarks {
 		b := &lib.Bookmarks[i]
-		if !b.InTrash() && b.GroupID == g.ID {
+		if !b.InTrash() && b.GroupID == g.ID && s.app.Listed(b) {
 			if idx, ok := subIdx[b.SubID]; ok {
 				subs[idx] = append(subs[idx], b)
 				total++
@@ -85,7 +85,7 @@ func (s *mainState) ensureGroupCache(lib *model.Library, g *model.Group) (subs [
 		}
 	}
 	c.library = lib
-	c.revision = lib.Revision
+	c.revision = s.app.ListRev(lib)
 	c.groupID = g.ID
 	c.subs = subs
 	c.ids = ids
@@ -94,7 +94,7 @@ func (s *mainState) ensureGroupCache(lib *model.Library, g *model.Group) (subs [
 
 func (s *mainState) ensureBrowseCache(lib *model.Library, g *model.Group, view string, cols int) (rows []browseRow, subRow, bmRow map[string]int, preserveRow int) {
 	c := &s.browseCache
-	if c.library == lib && c.revision == lib.Revision && c.groupID == g.ID && c.view == view && c.cols == cols {
+	if c.library == lib && c.revision == s.app.ListRev(lib) && c.groupID == g.ID && c.view == view && c.cols == cols {
 		return c.rows, c.subRow, c.bmRow, -1
 	}
 
@@ -153,7 +153,7 @@ func (s *mainState) ensureBrowseCache(lib *model.Library, g *model.Group, view s
 	}
 
 	c.library = lib
-	c.revision = lib.Revision
+	c.revision = s.app.ListRev(lib)
 	c.groupID = g.ID
 	c.view = view
 	c.cols = cols
@@ -200,12 +200,12 @@ func (s *mainState) subHeaderHandle(subID string) *ui.Handle {
 
 func (s *mainState) syncBrowseSubFromScroll(c *ui.Context, lib *model.Library) {
 	a := s.app
-	if strings.TrimSpace(s.query) != "" || !hasLiveBookmark(lib) {
+	if strings.TrimSpace(s.query) != "" || !hasLiveBookmark(s.app, lib) {
 		s.stopBrowseFollow()
 		return
 	}
 	g := lib.Group(a.Group)
-	if g == nil || len(g.Subs) <= 1 || !hasGroupBookmark(lib, g.ID) {
+	if g == nil || len(g.Subs) <= 1 || !hasGroupBookmark(s.app, lib, g.ID) {
 		s.stopBrowseFollow()
 		return
 	}
@@ -217,7 +217,7 @@ func (s *mainState) syncBrowseSubFromScroll(c *ui.Context, lib *model.Library) {
 
 	cache := &s.browseCache
 	stable := cache.library == lib &&
-		cache.revision == lib.Revision &&
+		cache.revision == s.app.ListRev(lib) &&
 		cache.groupID == g.ID &&
 		cache.view == a.View &&
 		s.lastBrowseGroup == g.ID &&
@@ -327,7 +327,7 @@ func (s *mainState) buildBrowseBody(c *ui.Context, p *theme.Palette) {
 	lib := a.Store.Lib()
 	g := lib.Group(a.Group)
 
-	if !hasLiveBookmark(lib) {
+	if !hasLiveBookmark(s.app, lib) {
 		ui.Column(c).Grow(1).Center().Padding(24).Children(func() {
 			card := ui.Column(c).MaxWidth(380).Padding(28, 32).Radius(14).
 				Background(p.Surface).Border(1, p.Line).Center().Gap(14)
@@ -357,7 +357,7 @@ func (s *mainState) buildBrowseBody(c *ui.Context, p *theme.Palette) {
 		return
 	}
 
-	if g == nil || len(g.Subs) == 0 || (!hasGroupBookmark(lib, g.ID) && len(g.Subs) <= 1) {
+	if g == nil || len(g.Subs) == 0 || (!hasGroupBookmark(s.app, lib, g.ID) && len(g.Subs) <= 1) {
 		s.scrollToSub = ""
 		s.cursorScrollMoved = false
 		title := locales.MainNoGroups()
@@ -1153,12 +1153,12 @@ func (s *mainState) searchHits() []app.Hit {
 	lib := s.app.Store.Lib()
 	query := strings.TrimSpace(s.query)
 	cache := &s.searchCache
-	if cache.library != lib || cache.revision != lib.Revision || cache.query != query || cache.scope != s.searchScope {
+	if cache.library != lib || cache.revision != s.app.ListRev(lib) || cache.query != query || cache.scope != s.searchScope {
 		cache.library = lib
-		cache.revision = lib.Revision
+		cache.revision = s.app.ListRev(lib)
 		cache.query = query
 		cache.scope = s.searchScope
-		cache.hits = s.app.Search.Search(lib, query, s.searchScope)
+		cache.hits = s.app.FilterListedHits(s.app.Search.Search(lib, query, s.searchScope))
 	}
 	return cache.hits
 }

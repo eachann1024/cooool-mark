@@ -6,6 +6,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"cooool-mark/internal/app"
 	"cooool-mark/internal/locales"
 	"cooool-mark/internal/model"
 	"cooool-mark/internal/theme"
@@ -44,7 +45,7 @@ func (s *mainState) buildSidebar(c *ui.Context, p *theme.Palette) {
 				revealGroup = a.Group
 				*lastSelected = a.Group
 			}
-			counts := countBookmarksByGroup(lib)
+			counts := countBookmarksByGroup(s.app, lib)
 			groups := append([]model.Group(nil), lib.Groups...)
 			ids := make([]string, len(groups))
 			index := make(map[string]int, len(groups))
@@ -88,11 +89,11 @@ func (s *mainState) buildSidebar(c *ui.Context, p *theme.Palette) {
 	})
 }
 
-func countBookmarksByGroup(lib *model.Library) map[string]int {
+func countBookmarksByGroup(a *app.App, lib *model.Library) map[string]int {
 	counts := make(map[string]int, len(lib.Groups))
 	for i := range lib.Bookmarks {
 		b := &lib.Bookmarks[i]
-		if !b.InTrash() {
+		if !b.InTrash() && a.Listed(b) {
 			counts[b.GroupID]++
 		}
 	}
