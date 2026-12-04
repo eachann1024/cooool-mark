@@ -1,7 +1,6 @@
 package mode
 
 import (
-	"math"
 	"time"
 	"unicode/utf8"
 
@@ -626,14 +625,7 @@ func (e *edgeMode) viewPanel(c *ui.Context, p *theme.Palette, lib *model.Library
 			}
 			locked = templateBookmark(lib, e.search.lockedID)
 
-			openOrLock := func(b *model.Bookmark) {
-				if b.IsTemplate() {
-					e.search.lockEngine(b, "", "")
-					searchIn.ReplaceText(0, math.MaxInt, "")
-					scrollTop()
-					e.searchInput.Focus(c)
-					return
-				}
+			openBookmark := func(b *model.Bookmark) {
 				e.app.Open(b, "")
 			}
 
@@ -714,7 +706,7 @@ func (e *edgeMode) viewPanel(c *ui.Context, p *theme.Palette, lib *model.Library
 						})
 					default:
 						selected := q != "" && r.selIdx == e.search.selIdx
-						e.renderRow(c, p, r.b, selected, menuOpen, openOrLock)
+						e.renderRow(c, p, r.b, selected, menuOpen, openBookmark)
 					}
 				})
 		})
@@ -763,7 +755,7 @@ func (e *edgeMode) currentRows(lib *model.Library, q string) ([]edgeRow, []*mode
 	return rows, hits, engines
 }
 
-func (e *edgeMode) renderRow(c *ui.Context, p *theme.Palette, b *model.Bookmark, selected bool, menuOpen *bool, openOrLock func(*model.Bookmark)) {
+func (e *edgeMode) renderRow(c *ui.Context, p *theme.Palette, b *model.Bookmark, selected bool, menuOpen *bool, openBookmark func(*model.Bookmark)) {
 	row := ui.ButtonBase(c.Key("eg-bm-" + b.ID)).Height(34).PaddingX(8).Gap(10).
 		Radius(8).Justify(ui.Start).AlignItems(ui.Center).Label(b.Title)
 	titleH := ui.Local(row, "titleH", func() ui.Handle { return ui.Handle{} })
@@ -783,7 +775,7 @@ func (e *edgeMode) renderRow(c *ui.Context, p *theme.Palette, b *model.Bookmark,
 		}
 	})
 	if row.Clicked() {
-		openOrLock(b)
+		openBookmark(b)
 	}
 	bindBookmarkPopoverMenu(c, e.app, row, b, modeMenuOptions(p), menuOpen,
 		e.collapse,

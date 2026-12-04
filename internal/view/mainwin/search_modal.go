@@ -600,6 +600,8 @@ func (s *mainState) buildModalSearchRow(c *ui.Context, p *theme.Palette, hit app
 				ui.Row(c).Padding(2, 7).Radius(6).Gap(5).AlignItems(ui.Center).
 					Background(p.Surface).Border(1, p.Line).Shrink(0).Children(func() {
 					ui.Text(c, locales.EngineTabLock()).FontSize(11.5).TextColor(p.Muted).SingleLine()
+				})
+				ui.Row(c).Padding(2, 6).Radius(6).Background(p.Surface).Border(1, p.Line).Shrink(0).Children(func() {
 					ui.Text(c, "↵").FontSize(11.5).TextColor(p.Muted).SingleLine()
 				})
 			} else {
@@ -624,10 +626,7 @@ func (s *mainState) activateSearchBookmark(c *ui.Context, b *model.Bookmark) {
 	if b == nil {
 		return
 	}
-	if b.IsTemplate() {
-		s.lockEngine(c, b, "", "")
-		return
-	}
+	// A template opens its site root; Tab locks it to search instead.
 	if s.app.Open(b, "") {
 		s.closeSearch(c)
 	}

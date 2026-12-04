@@ -508,3 +508,18 @@ func asciiTitleInitials(title string) string {
 	}
 	return s
 }
+
+// TemplateHome returns the site root of a search template
+// ("https://macked.app/?s={query}" → "https://macked.app/"), the page whose
+// title and icon name the engine and that a click without a query opens.
+// Other URLs come back unchanged.
+func TemplateHome(raw string) string {
+	if !strings.Contains(raw, "{query}") {
+		return raw
+	}
+	u, err := url.Parse(model.EnsureURLScheme(strings.ReplaceAll(strings.TrimSpace(raw), "{query}", "")))
+	if err != nil || u.Host == "" {
+		return raw
+	}
+	return u.Scheme + "://" + u.Host + "/"
+}

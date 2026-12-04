@@ -511,7 +511,8 @@ func (s *state) startFetch(rawURL string, forceMeta, runAI, iconOnly bool) {
 
 	go func() {
 		defer cancel()
-		meta, err := s.a.Fetch.Fetch(ctx, rawURL)
+		// A template names its engine by the site root, not a results page.
+		meta, err := s.a.Fetch.Fetch(ctx, app.TemplateHome(rawURL))
 		s.a.Post(func() {
 			if s.closed || seq != s.fetchSeq || strings.TrimSpace(s.url) != rawURL {
 				return
@@ -960,6 +961,16 @@ func (s *state) makeTemplate(sp app.SearchParam) {
 	s.url = sp.Pre + "{query}" + sp.Post
 	s.saveErr = ""
 	s.keywordErr = ""
+	// The results page named the draft after the query; take the site's
+	// own title, note and icon instead.
+	if !s.titleEdited {
+		s.title = ""
+	}
+	if !s.noteEdited {
+		s.note = ""
+	}
+	s.icon.Image = ""
+	s.startFetch(s.url, false, true, false)
 }
 
 func (s *state) tryAddKeyword(raw string) bool {

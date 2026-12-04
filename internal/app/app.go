@@ -1208,14 +1208,18 @@ func (a *App) SetLastEngine(id string) {
 }
 
 // Open opens a bookmark in the default browser. A template needs
-// its query (call with the query; "" opens the URL with {query} removed).
+// its query (call with the query; "" opens the template's site root).
 func (a *App) Open(b *model.Bookmark, query string) bool {
 	if b == nil {
 		return false
 	}
 	target := b.URL
 	if b.IsTemplate() {
-		target = strings.ReplaceAll(target, "{query}", urlQueryEscape(query))
+		if strings.TrimSpace(query) == "" {
+			target = TemplateHome(target)
+		} else {
+			target = strings.ReplaceAll(target, "{query}", urlQueryEscape(query))
+		}
 	}
 	if err := a.OpenURL(target); err != nil {
 		title := strings.TrimSpace(b.Title)

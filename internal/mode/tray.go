@@ -1,7 +1,6 @@
 package mode
 
 import (
-	"math"
 	"runtime"
 	"unicode/utf8"
 
@@ -506,14 +505,7 @@ func (t *trayMode) view(c *ui.Context, detached bool) {
 		handleModeSearchNav(t.app, lib, &t.search, searchIn, hits, engines, scrollTop)
 		locked = templateBookmark(lib, t.search.lockedID)
 
-		openOrLock := func(b *model.Bookmark) {
-			if b.IsTemplate() {
-				t.search.lockEngine(b, "", "")
-				searchIn.ReplaceText(0, math.MaxInt, "")
-				scrollTop()
-				searchH.Focus(c)
-				return
-			}
+		openBookmark := func(b *model.Bookmark) {
 			t.app.Open(b, "")
 		}
 
@@ -613,7 +605,7 @@ func (t *trayMode) view(c *ui.Context, detached bool) {
 								}
 							})
 							if btn.Clicked() {
-								openOrLock(b)
+								openBookmark(b)
 							}
 							bindBookmarkPopoverMenu(c, t.app, btn, b, modeMenuOptions(p), &menuOpenThisFrame,
 								func() {
@@ -655,7 +647,7 @@ func (t *trayMode) view(c *ui.Context, detached bool) {
 						ui.Text(c, b.Title).Grow(1).MinWidth(0).TextColor(p.Text).SingleLine().Bind(titleH)
 					})
 					if btn.Clicked() {
-						openOrLock(b)
+						openBookmark(b)
 					}
 					bindBookmarkPopoverMenu(c, t.app, btn, b, modeMenuOptions(p), &menuOpenThisFrame,
 						func() {

@@ -665,16 +665,8 @@ func handleModeSearchNav(
 	}
 	if in.Submitted() {
 		if st.selIdx < len(hits) {
-			b := hits[st.selIdx]
-			if b.IsTemplate() {
-				st.lockEngine(b, "", "")
-				in.ReplaceText(0, math.MaxInt, "")
-				if onStateChange != nil {
-					onStateChange()
-				}
-				return
-			}
-			a.Open(b, "")
+			// A template opens its site root; Tab locks it to search instead.
+			a.Open(hits[st.selIdx], "")
 			return
 		}
 		eng := engines[st.selIdx-len(hits)]

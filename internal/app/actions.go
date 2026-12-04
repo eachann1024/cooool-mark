@@ -246,7 +246,7 @@ func (a *App) EnrichBookmark(id string, opts EnrichOptions) {
 	a.startEnriching(id)
 
 	Background(20*time.Second, func(ctx context.Context) {
-		meta, err := a.Fetch.Fetch(ctx, targetURL)
+		meta, err := a.Fetch.Fetch(ctx, TemplateHome(targetURL))
 		a.Post(func() {
 			defer a.stopEnriching(id)
 			cur := a.Store.Lib().Bookmark(id)
@@ -463,7 +463,7 @@ func (a *App) RefreshBookmarkIcon(id string) {
 	a.startEnriching(id)
 	a.Say(locales.EditorFetchingIcon())
 	Background(20*time.Second, func(ctx context.Context) {
-		meta, err := a.Fetch.Fetch(ctx, targetURL)
+		meta, err := a.Fetch.Fetch(ctx, TemplateHome(targetURL))
 		a.Post(func() {
 			defer a.stopEnriching(id)
 			cur := a.Store.Lib().Bookmark(id)
@@ -509,7 +509,7 @@ func (a *App) Polish(id string, force bool) {
 		expectedUpdated := b.UpdatedAt
 		a.startEnriching(id)
 		Background(20*time.Second, func(ctx context.Context) {
-			meta, err := a.Fetch.Fetch(ctx, targetURL)
+			meta, err := a.Fetch.Fetch(ctx, TemplateHome(targetURL))
 			a.Post(func() {
 				defer a.stopEnriching(id)
 				cur := a.Store.Lib().Bookmark(id)

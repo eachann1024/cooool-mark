@@ -671,14 +671,7 @@ func (n *notchMode) renderOpen(c *ui.Context, p *theme.Palette, lib *model.Libra
 		handleModeSearchNav(n.app, lib, &n.search, searchIn, hits, engines, onStateChange)
 		locked = templateBookmark(lib, n.search.lockedID)
 
-		openOrLock := func(b *model.Bookmark) {
-			if b.IsTemplate() {
-				n.search.lockEngine(b, "", "")
-				searchIn.ReplaceText(0, math.MaxInt, "")
-				onStateChange()
-				n.searchInput.Focus(c)
-				return
-			}
+		openBookmark := func(b *model.Bookmark) {
 			n.app.Open(b, "")
 		}
 
@@ -762,7 +755,7 @@ func (n *notchMode) renderOpen(c *ui.Context, p *theme.Palette, lib *model.Libra
 						rowItems := hits[r.first:min(r.first+cols, len(hits))]
 						ui.Grid(c).Columns(cols).GapX(6).Children(func() {
 							for j, bm := range rowItems {
-								n.renderTile(c, bm, r.first+j == n.search.selIdx, menuOpen, openOrLock)
+								n.renderTile(c, bm, r.first+j == n.search.selIdx, menuOpen, openBookmark)
 							}
 						})
 					}
@@ -790,14 +783,14 @@ func (n *notchMode) renderOpen(c *ui.Context, p *theme.Palette, lib *model.Libra
 				rowItems := items[first:min(first+cols, len(items))]
 				ui.Grid(c).Columns(cols).GapX(6).Children(func() {
 					for _, bm := range rowItems {
-						n.renderTile(c, bm, false, menuOpen, openOrLock)
+						n.renderTile(c, bm, false, menuOpen, openBookmark)
 					}
 				})
 			})
 	})
 }
 
-func (n *notchMode) renderTile(c *ui.Context, b *model.Bookmark, selected bool, menuOpen *bool, openOrLock func(*model.Bookmark)) {
+func (n *notchMode) renderTile(c *ui.Context, b *model.Bookmark, selected bool, menuOpen *bool, openBookmark func(*model.Bookmark)) {
 	tile := ui.ButtonBase(c.Key("nt-" + b.ID)).Padding(0).Radius(12).
 		AlignItems(ui.Center).Label(b.Title)
 	titleH := ui.Local(tile, "titleH", func() ui.Handle { return ui.Handle{} })
@@ -820,7 +813,7 @@ func (n *notchMode) renderTile(c *ui.Context, b *model.Bookmark, selected bool, 
 		})
 	})
 	if tile.Clicked() {
-		openOrLock(b)
+		openBookmark(b)
 	}
 	bindBookmarkPopoverMenu(c, n.app, tile, b, modeMenuOptions(&theme.Dark), menuOpen,
 		n.collapse,
