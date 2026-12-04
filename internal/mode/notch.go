@@ -146,7 +146,7 @@ func newNotchMode(a *app.App) *notchMode {
 		DisableMaximize:   true,
 		DisableFullScreen: true,
 		DisableShadow:     true,
-		Content:           ui.View(n.view),
+		Content:           widget.View(n.view),
 	})
 	prepareNotchWindow(n.win)
 	a.AddWindow(n.win)

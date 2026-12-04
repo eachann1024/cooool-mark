@@ -106,7 +106,7 @@ func openImportWindow(a *app.App, paths []string) {
 		Title: locales.ImportWindowTitle(), Width: 540, Height: 420, MinWidth: 440, MinHeight: 340,
 		StateKey: "manage-import", TitleBarStyle: mygo.TitleBarHiddenInset,
 		TrafficLightPosition: widget.Lights(), TitleBarHeight: widget.HeaderH,
-		Content: ui.View(st.view),
+		Content: widget.View(st.view),
 	})
 	st.win, importWin, importModel = w, w, st
 	a.AddRegularWindow(w)

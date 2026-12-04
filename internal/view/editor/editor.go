@@ -89,7 +89,7 @@ func Show(a *app.App, req app.EditorRequest) {
 		TitleBarStyle:        mygo.TitleBarHiddenInset,
 		TrafficLightPosition: widget.Lights(),
 		TitleBarHeight:       widget.HeaderH,
-		Content: ui.View(func(c *ui.Context) {
+		Content: widget.View(func(c *ui.Context) {
 			c.OnWindowShortcut(ui.Cmd, ui.KeyS, st.save)
 			st.view(c)
 		}),

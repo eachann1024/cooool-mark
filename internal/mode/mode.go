@@ -571,18 +571,19 @@ func renderModeSearchBox(
 				}
 				return true
 			}
-			if st.lockedID == "" && k.Key == ui.KeyTab && k.Mods == 0 && st.selTemplateID != "" {
-				if b := templateBookmark(a.Store.Lib(), st.selTemplateID); b != nil {
-					st.lockEngine(b, "", "")
-					k.SetText("")
-					if onStateChange != nil {
-						onStateChange()
-					}
-					return true
-				}
-			}
 			return false
 		})
+		// Tab never moves focus (widget.View claims it window-wide), so the
+		// input takes it as its own shortcut to lock the picked template.
+		if in.Shortcut(0, ui.KeyTab) && st.lockedID == "" && st.selTemplateID != "" {
+			if b := templateBookmark(a.Store.Lib(), st.selTemplateID); b != nil {
+				st.lockEngine(b, "", "")
+				in.ReplaceText(0, math.MaxInt, "")
+				if onStateChange != nil {
+					onStateChange()
+				}
+			}
+		}
 		if in.Changed() {
 			st.selIdx = 0
 			if st.lockedID == "" {

@@ -131,7 +131,7 @@ func newEdgeMode(a *app.App, side string) *edgeMode {
 		DisableMaximize:   true,
 		DisableFullScreen: true,
 		DisableShadow:     true,
-		Content:           ui.View(e.view),
+		Content:           widget.View(e.view),
 	})
 	e.win.SetBounds(mygo.Rectangle{X: x, Y: y, Width: w, Height: h})
 	a.AddWindow(e.win)

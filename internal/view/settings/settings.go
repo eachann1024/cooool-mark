@@ -146,7 +146,7 @@ func Show(a *app.App, page string) {
 		TitleBarStyle:        mygo.TitleBarHiddenInset,
 		TrafficLightPosition: widget.Lights(),
 		TitleBarHeight:       widget.HeaderH,
-		Content:              ui.View(s.view),
+		Content:              widget.View(s.view),
 	})
 	s.win = w
 	a.AddRegularWindow(w)

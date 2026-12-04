@@ -171,7 +171,7 @@ func Show(a *app.App) {
 		TitleBarStyle:        mygo.TitleBarHiddenInset,
 		TrafficLightPosition: widget.Lights(),
 		TitleBarHeight:       widget.HeaderH,
-		Content:              ui.View(state.view),
+		Content:              widget.View(state.view),
 	})
 	a.AddRegularWindow(win)
 	win.OnClose(func(*mygo.CloseEvent) {

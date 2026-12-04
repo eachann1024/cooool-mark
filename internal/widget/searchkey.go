@@ -29,6 +29,19 @@ func TypedSearchKey(c *ui.Context) (string, bool) {
 	return "", false
 }
 
+// View wraps ui.View so Tab / Shift+Tab never move the keyboard focus:
+// the window claims both after the build, so handlers that ran earlier in
+// the frame (engine lock, template pick) still take them first.
+func View(view func(c *ui.Context)) *ui.Content {
+	return ui.View(func(c *ui.Context) {
+		defer func() {
+			c.Shortcut(0, ui.KeyTab)
+			c.Shortcut(ui.Shift, ui.KeyTab)
+		}()
+		view(c)
+	})
+}
+
 // LooksLikeURL reports whether q looks like a bare domain or http(s) URL.
 func LooksLikeURL(q string) bool {
 	q = strings.TrimSpace(q)

@@ -252,7 +252,7 @@ func (t *trayMode) showAttached() {
 		Shadow:       true,
 		Popover:      true,
 		CornerRadius: 14,
-		Content:      ui.View(func(c *ui.Context) { t.view(c, false) }),
+		Content:      widget.View(func(c *ui.Context) { t.view(c, false) }),
 	})
 	t.flyout = w
 	t.app.AddWindow(w)
@@ -307,7 +307,7 @@ func (t *trayMode) tearOff() {
 		DisableMaximize:   true,
 		DisableFullScreen: true,
 		StateKey:          "tray-detached",
-		Content:           ui.View(func(c *ui.Context) { t.view(c, true) }),
+		Content:           widget.View(func(c *ui.Context) { t.view(c, true) }),
 	})
 	t.detached = w
 	t.app.AddWindow(w)

@@ -180,6 +180,19 @@ func (s *mainState) buildSearchInline(c *ui.Context, p *theme.Palette) {
 	start, end := searchIn.TextSelection()
 	hasSel := start != end
 	svc := c.Services()
+	// Tab never moves focus (widget.View claims it window-wide), so the
+	// input takes it as its own shortcut to lock a search engine.
+	if searchIn.Shortcut(0, ui.KeyTab) && !s.moveOpen && lockedEngine == nil {
+		if b := selectedSearchBookmark(hits, isURL, s.searchIdx); b != nil && b.IsTemplate() {
+			s.lockEngine(nil, b, "", "")
+			searchIn.ReplaceText(0, math.MaxInt, "")
+		} else if strings.TrimSpace(s.query) == "" {
+			if eng := a.LastEngine(); eng != nil {
+				s.lockEngine(nil, eng, "", "")
+				searchIn.ReplaceText(0, math.MaxInt, "")
+			}
+		}
+	}
 	searchIn.OnTextKey(func(k ui.TextKey) bool {
 		if s.moveOpen {
 			return false
@@ -194,20 +207,6 @@ func (s *mainState) buildSearchInline(c *ui.Context, p *theme.Palette) {
 				k.SetText("")
 			}
 			return true
-		}
-		if lockedEngine == nil && k.Key == ui.KeyTab && k.Mods == 0 {
-			if b := selectedSearchBookmark(hits, isURL, s.searchIdx); b != nil && b.IsTemplate() {
-				s.lockEngine(nil, b, "", "")
-				k.SetText("")
-				return true
-			}
-			if strings.TrimSpace(k.Text()) == "" {
-				if eng := a.LastEngine(); eng != nil {
-					s.lockEngine(nil, eng, "", "")
-					k.SetText("")
-					return true
-				}
-			}
 		}
 		b := selectedSearchBookmark(hits, isURL, s.searchIdx)
 		if b == nil {
