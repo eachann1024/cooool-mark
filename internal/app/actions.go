@@ -1160,6 +1160,7 @@ func (a *App) DeleteGroup(id string) {
 			idx = i
 		}
 	}
+	a.keepHiddenTemplates(id, "")
 	removed := a.purgeWhere(func(b *model.Bookmark) bool { return b.GroupID == id })
 	a.Store.Update(func(l *model.Library) {
 		out := make([]model.Group, 0, len(l.Groups))
@@ -1183,6 +1184,49 @@ func (a *App) DeleteGroup(id string) {
 	})
 }
 
+// keepHiddenTemplates moves the search sources hidden from bookmark lists
+// out of a group (subID "") or sub-group about to be deleted, into the first
+// other sub-group: what looks empty is deleted without them. They are
+// managed in Settings → Search.
+func (a *App) keepHiddenTemplates(groupID, subID string) {
+	if a.Settings.ShowTemplatesInList {
+		return
+	}
+	in := func(b *model.Bookmark) bool {
+		return !b.InTrash() && b.IsTemplate() && b.GroupID == groupID && (subID == "" || b.SubID == subID)
+	}
+	lib := a.Store.Lib()
+	if !slices.ContainsFunc(lib.Bookmarks, func(b model.Bookmark) bool { return in(&b) }) {
+		return
+	}
+	var toG, toS string
+	for _, g := range lib.Groups {
+		for _, sub := range g.Subs {
+			if g.ID == groupID && (subID == "" || sub.ID == subID) {
+				continue
+			}
+			toG, toS = g.ID, sub.ID
+			break
+		}
+		if toG != "" {
+			break
+		}
+	}
+	if toG == "" {
+		return
+	}
+	a.Store.Update(func(l *model.Library) {
+		now := time.Now()
+		for i := range l.Bookmarks {
+			if b := &l.Bookmarks[i]; in(b) {
+				b.Order = nextOrder(l, toG, toS)
+				b.GroupID, b.SubID = toG, toS
+				b.UpdatedAt = now
+			}
+		}
+	})
+}
+
 // DeleteSub deletes a sub-group and its bookmarks, with undo.
 func (a *App) DeleteSub(groupID, subID string) {
 	lib := a.Store.Lib()
@@ -1191,6 +1235,7 @@ func (a *App) DeleteSub(groupID, subID string) {
 		return
 	}
 	saved := *s
+	a.keepHiddenTemplates(groupID, subID)
 	removed := a.purgeWhere(func(b *model.Bookmark) bool { return b.GroupID == groupID && b.SubID == subID })
 	a.Store.Update(func(l *model.Library) {
 		if g := l.Group(groupID); g != nil {
